@@ -47,6 +47,7 @@ Why CV-BOT-IA is built the way it is. Each entry records one decision, the alter
 | 034 | The job-fit analyst: a three-step subgraph that reads and writes JSON |
 | 035 | The contact agent fills a card; only the visitor's click sends |
 | 036 | Evals for routing and job fit, with proposed thresholds |
+| 037 | End-to-end tests: Playwright against the real backend in mock mode |
 
 ---
 
@@ -502,3 +503,15 @@ Why CV-BOT-IA is built the way it is. Each entry records one decision, the alter
 **Alternatives considered:** a separate dataset for routing (another file to keep in step with the questions, when every case already names its route); judging the card with code instead of the judge (exact, but the rows are free text in two languages).
 
 **Trade-offs:** the three contact cases passed with the full assistant on 2026-12-04. The job-fit cases could only run with a keyword search standing in for the database, so their result (7 of 8 over two runs, the misses coming from the judge's strictness and the model's wording) is indicative and isn't recorded; the full run with the real search waits for the database. A model judge moves between runs, so a threshold on four job-fit cases will sometimes fail for noise; two runs in a row decide.
+
+## ADR-037 · End-to-end tests: Playwright against the real backend in mock mode
+
+*Accepted · 2026-12-04*
+
+**Decision:** `npm run e2e` (in `frontend/`) runs Playwright in Chromium, on a desktop and a phone viewport, against the built site served by `vite preview` and the real backend started with `CHAT_MODE=mock`. The scripted answers of ADR-022 stand in for the models, so no test calls an LLM, while the HTTP, the event stream, CORS and the request checks are the production code. The journeys: the first screen with an axe check, a suggested question answered with its sources, a pasted job offer with its report, a message for Leonardo confirmed and sent, a failure partway with its retry button, the question box with the keyboard alone (desktop) and the switch to Spanish (desktop, where the switch is). Both servers get made-up contact details, so no real phone or email reaches a test, a trace or a screenshot. CI runs it as its own job and keeps the traces of a failed run for a week.
+
+**Why:** the unit tests mock the network with MSW and render in jsdom, which can't catch a broken build, a wrong API address, a CORS mistake or a layout problem that only a real browser shows. The first run proved the point: axe in Chromium found two accessibility problems jsdom had missed, the language buttons' names didn't contain their visible text (WCAG 2.5.3) and the contact links of the phone header sat outside any landmark; both are fixed here. Running the backend in mock mode keeps the tests fast, free and deterministic, as the standards require.
+
+**Alternatives considered:** Playwright with the network mocked in the browser (no backend to start, but it would repeat the contract in the test and miss integration bugs); Cypress (Playwright is the tool the standards already name, and it emulates phones and runs several browsers); running the real models (slow, costly and flaky: that is what the evals are for).
+
+**Trade-offs:** the job needs both toolchains and a browser download, so it takes a few minutes. The mock streams at the designed pace, so assertions wait up to 15 seconds. The ES / EN switch and the Tab key are tested only on desktop.

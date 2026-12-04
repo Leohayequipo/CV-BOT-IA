@@ -44,12 +44,15 @@ describe('the interface language', () => {
     const user = userEvent.setup();
     render(<App />);
 
-    await user.click(screen.getByRole('button', { name: 'Español' }));
+    await user.click(screen.getByRole('button', { name: 'ES, Español' }));
 
     expect(
       within(chat(/asistente de Leonardo/)).getByText(/^Hola, soy el asistente/),
     ).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Español' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'ES, Español' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
     expect(screen.getAllByText('AI Engineer · Desarrollador Full Stack').length).toBeGreaterThan(0);
     expect(localStorage.getItem('locale')).toBe('es');
   });
@@ -64,7 +67,7 @@ describe('the interface language', () => {
     );
     const user = userEvent.setup();
     render(<App />);
-    await user.click(screen.getByRole('button', { name: 'Español' }));
+    await user.click(screen.getByRole('button', { name: 'ES, Español' }));
 
     await user.type(
       screen.getByRole('textbox', { name: 'Tu pregunta' }),
