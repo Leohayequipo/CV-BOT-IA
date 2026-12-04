@@ -1,8 +1,68 @@
 # CV-BOT-IA
 
-A chat-first CV: recruiters ask an AI assistant about Leonardo Mannanice's experience and get answers grounded in his CV, with a citation for every fact.
+A chat-first CV: recruiters ask an AI assistant about Leonardo Mannanice's experience and get answers grounded in his CV, with a citation for every fact. It also checks a pasted job offer against his profile, honestly, and takes a message for him.
 
-> **Work in progress.** The design is finished and the code is starting. The [roadmap](docs/ROADMAP.md) shows where it stands.
+> **Status:** the product is built and tested locally (phases 0 to 6 of the [roadmap](docs/ROADMAP.md)); the deploy waits for the domain and the hosting accounts.
+
+![The site: profile card, the chat answering "What is ServiME?" with a cited source, and shortcuts](docs/readme/hero.png)
+
+## Quick start
+
+With [uv](https://docs.astral.sh/uv/) and Node 26, in a POSIX shell (Git Bash on Windows). The API answers from scripted, true answers, so no key is needed:
+
+```bash
+git clone https://github.com/Leohayequipo/CV-BOT-IA && cd CV-BOT-IA
+(cd backend && uv sync && CHAT_MODE=mock uv run uvicorn app.main:app --port 8001) &
+cd frontend && npm ci && npm run dev
+```
+
+Then open <http://localhost:5180>. [Run locally](#run-locally) explains the real assistant, which needs an OpenAI key and a database.
+
+## How it works
+
+```mermaid
+flowchart LR
+  site["Site: React, Vite, Tailwind<br/>static, on Hostinger"]
+  subgraph api["API: FastAPI and LangGraph, on Railway"]
+    guardrail["Guardrail<br/>rules, then a small model"]
+    supervisor["Supervisor<br/>one-word router"]
+    profile["Profile agent<br/>RAG with citations"]
+    jobfit["Job-fit analyst<br/>extract, search, assess"]
+    contact["Contact agent<br/>fills a card to confirm"]
+    guardrail -->|on topic| supervisor
+    supervisor --> profile
+    supervisor --> jobfit
+    supervisor --> contact
+  end
+  site -->|"POST /chat, streamed as SSE"| guardrail
+  site -->|"POST /contact, on the visitor's click"| api
+  profile --> db[("Supabase Postgres<br/>pgvector and full-text search")]
+  jobfit --> db
+  api -.-> openai["OpenAI models<br/>and embeddings"]
+  api -.-> langfuse["Langfuse traces"]
+```
+
+Every message passes the guardrail first: obvious attacks are stopped by rules at no cost, a small model classifies the rest, and a refusal is fixed text. The supervisor sends what passes to one of three agents, each with its own prompt, tools and risk. The profile agent answers from Leonardo's profile, which sits in a cached prompt, and from his case studies, found by hybrid search; a citation it invents is dropped before the visitor sees it. The job-fit analyst turns an offer into requirements, searches evidence for each, and returns a report the code checks. The contact agent can only fill a summary card: the email goes out when the visitor presses Send, so no prompt can trigger it.
+
+## Key decisions
+
+Each one is argued, with the alternatives, in [DECISIONS.md](docs/DECISIONS.md):
+
+- **Multi-agent only where tasks differ** (ADR-009, ADR-033): a LangGraph graph with a guardrail, a router and three agents, each testable with fake models.
+- **Grounded answers with checked citations** (ADR-007, ADR-025, ADR-026): the profile in a cached prompt, case studies through hybrid search, and every citation validated against what was retrieved.
+- **No side effect without a person's click** (ADR-021, ADR-035): a stateless API, and the only email waits for the visitor's confirmation.
+- **Evals as part of the product** (ADR-031, ADR-036): 52 recruiter questions graded by a judge with a written rubric, plus a routing check that runs in seconds.
+- **Security reviewed against OWASP** (ADR-028, ADR-029, ADR-039): an injection suite, rate limits and a daily token budget, a build-time CSP. The checklist is [SECURITY.md](docs/SECURITY.md).
+- **Design before code** (ADR-014, ADR-017): every screen was designed and approved first; [DESIGN.md](docs/DESIGN.md) is the spec, and visual regression tests guard it (ADR-038).
+
+## Quality, measured
+
+| What | Result |
+|---|---|
+| Full eval run ([RESULTS.md](evals/RESULTS.md), 2026-11-15) | 33 of 41 cases pass every check; fact recall 95 %, faithfulness 98 %, policy compliance 96 %. This run predates the job-fit and contact agents; the full run over the 52 cases waits for the database to be back |
+| Routing check ([ROUTING.md](evals/ROUTING.md), 2026-12-04) | 52 of 52 messages reach the expected agent |
+| Tests | Backend unit, API and graph tests with fake models; frontend unit and integration tests; Playwright end-to-end and visual regression in CI |
+| Lighthouse | 100 in all four categories, on mobile and desktop (step 4.12) |
 
 ## Repository layout
 
