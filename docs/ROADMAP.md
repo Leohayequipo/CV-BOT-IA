@@ -132,6 +132,7 @@ Goal: the real assistant answers questions about Leonardo with citations, safely
 - [x] 5.6 Langfuse tracing on every request (no personal data in traces)
 - [x] 5.7 Eval runner over `evals/questions.yaml` (faithfulness, citation correctness, policy compliance); record the baseline score
 - [x] 5.8 Connect the frontend to the real backend
+- [x] 5.9 Answer quality: the profile agent gives concrete facts, company links and every contact option (evals 28 → 33 of 41)
 
 **Done when:** it runs in production, the eval baseline is recorded in `evals/RESULTS.md`, and the prompt-injection test set passes.
 
