@@ -159,8 +159,10 @@ Goal: the assistant does more than answer; each agent exists because its task re
 
 Goal: the repo is as impressive as the product.
 
+> Like Phase 6, the steps that don't need the deploy or Leonardo are built locally meanwhile (2026-12-04).
+
 - [ ] 7.1 Evals in CI: PRs that change prompts or content fail if the score drops below the threshold
-- [ ] 7.2 End-to-end tests with Playwright (main flows, mocked LLM)
+- [x] 7.2 End-to-end tests with Playwright (main flows, mocked LLM), in CI (ADR-037)
 - [ ] 7.3 Visual regression tests: Playwright screenshots of key screens in both themes, so the design can't break unnoticed
 - [ ] 7.4 Security pass: OWASP checklist, prompt-injection suite, dependency and secret scanning
 - [ ] 7.5 README: hero GIF, architecture diagram, key decisions, eval metrics, run locally in 3 commands

@@ -25,3 +25,7 @@ npm-debug.log*
 .idea/
 .DS_Store
 Thumbs.db
+
+# Playwright: reports and traces of the last run (the visual baselines live in e2e/ and are committed)
+test-results/
+playwright-report/

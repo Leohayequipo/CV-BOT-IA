@@ -1,7 +1,7 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { loadEnv } from 'vite';
-import { defineConfig } from 'vitest/config';
+import { configDefaults, defineConfig } from 'vitest/config';
 import { seo } from './build/seo.ts';
 
 export default defineConfig(({ mode }) => ({
@@ -17,6 +17,8 @@ export default defineConfig(({ mode }) => ({
   preview: { port: 4180, strictPort: true },
   test: {
     environment: 'jsdom',
+    // Playwright runs e2e/ in a real browser (npm run e2e)
+    exclude: [...configDefaults.exclude, 'e2e/**'],
     setupFiles: ['./src/test/setup.ts'],
     // Vitest replaces CSS with empty modules; the token test needs the real file
     css: { include: [/tokens\.css/] },

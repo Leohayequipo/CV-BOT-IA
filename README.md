@@ -115,4 +115,8 @@ uv run ruff format --check . && uv run ruff check . && uv run mypy . && uv run p
 
 cd ../frontend
 npm run format:check && npm run lint && npm run typecheck && npm run test -- --run && npm run build
+
+# End-to-end: starts the backend in mock mode and the built site, then drives Chromium
+npx playwright install chromium   # once
+npm run e2e
 ```

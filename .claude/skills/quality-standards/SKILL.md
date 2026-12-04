@@ -51,6 +51,9 @@ cd frontend && npm run format:check && npm run lint && npm run typecheck && npm 
 
 # content
 cd backend && uv run pytest tests/content
+
+# end-to-end, when a change touches the site or the API (CI runs it on every PR)
+cd frontend && npm run e2e
 ```
 
 CI runs exactly these commands, so a green local gate means a green PR.

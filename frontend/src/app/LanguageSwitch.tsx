@@ -19,7 +19,8 @@ export function LanguageSwitch() {
             key={language.locale}
             type="button"
             lang={language.locale}
-            aria-label={language.name}
+            // The name starts with the visible label, so voice control users can say it (WCAG 2.5.3)
+            aria-label={`${language.label}, ${language.name}`}
             aria-pressed={current}
             onClick={() => setLocale(language.locale)}
             className={`h-[38px] px-3 text-label font-semibold ${current ? 'bg-text text-card' : 'text-muted hover:bg-subtle'}`}

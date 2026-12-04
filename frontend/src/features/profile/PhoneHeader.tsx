@@ -23,8 +23,9 @@ export function PhoneHeader({ theme, onToggleTheme }: PhoneHeaderProps) {
   const whatsapp = whatsappUrl();
   const cv = cvUrl();
   return (
-    <div className="border-b border-border bg-card md:hidden">
-      <header className="flex items-center gap-2.5 py-1.5 pr-1 pl-3.5">
+    // One landmark for the whole header, contact links included, so nothing sits outside one
+    <header className="border-b border-border bg-card md:hidden">
+      <div className="flex items-center gap-2.5 py-1.5 pr-1 pl-3.5">
         <Photo alt={localize(basics.photo.alt, locale)} className="size-10" />
         <div className="min-w-0 flex-1">
           <h1 className="text-card-title font-semibold">{basics.name}</h1>
@@ -41,7 +42,7 @@ export function PhoneHeader({ theme, onToggleTheme }: PhoneHeaderProps) {
             <Download size={20} aria-hidden="true" />
           </a>
         )}
-      </header>
+      </div>
       <div className="flex gap-2 overflow-x-auto border-t border-border px-3.5 pt-2 pb-2.5">
         <EuBadge
           label={messages.profile.euBadgeShort}
@@ -60,6 +61,6 @@ export function PhoneHeader({ theme, onToggleTheme }: PhoneHeaderProps) {
           {messages.profile.github}
         </ExternalLink>
       </div>
-    </div>
+    </header>
   );
 }
