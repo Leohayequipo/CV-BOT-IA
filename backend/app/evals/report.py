@@ -1,6 +1,6 @@
 """evals/RESULTS.md: the latest run in detail and one line per run in a history table."""
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 
 from app.evals.scoring import CaseResult, Summary
@@ -27,7 +27,6 @@ class RunMeta:
     guardrail_model: str
     judge_model: str
     embedding_model: str
-    skipped: list[str] = field(default_factory=list)
 
 
 def _pct(value: float) -> str:
@@ -82,11 +81,6 @@ def render_run(summary: Summary, results: list[CaseResult], meta: RunMeta) -> st
         for result in failed:
             lines.append(f"- `{result.case.id}` ({result.case.category})")
             lines += [f"  - {reason}" for reason in result.failures]
-    if meta.skipped:
-        lines += [
-            "",
-            "Not run, because their agent arrives in Phase 6: " + ", ".join(meta.skipped) + ".",
-        ]
     return "\n".join(lines) + "\n"
 
 

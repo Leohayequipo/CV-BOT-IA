@@ -176,8 +176,7 @@ def main() -> None:
     unknown = wanted - {case.id for case in every_case}
     if unknown:
         parser.error(f"unknown case ids: {', '.join(sorted(unknown))}")
-    chosen = [case for case in every_case if case.id in wanted and case.supported]
-    skipped = [case.id for case in every_case if case.id in wanted and not case.supported]
+    chosen = [case for case in every_case if case.id in wanted]
 
     results = asyncio.run(run_all(chosen, settings, args.concurrency))
     summary = summarize(results)
@@ -188,7 +187,6 @@ def main() -> None:
         guardrail_model=settings.guardrail_model,
         judge_model=settings.judge_model,
         embedding_model=settings.embedding_model,
-        skipped=skipped,
     )
     report = render_run(summary, results, meta)
     print("\n" + report)

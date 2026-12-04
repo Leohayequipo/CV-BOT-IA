@@ -41,6 +41,22 @@ class Usage:
 ModelEvent = TextDelta | ToolCalls | Usage
 
 
+def assistant_turn(text: str, calls: list[ToolCall]) -> Message:
+    """The model's turn that called tools, as it goes back into the conversation."""
+    return {
+        "role": "assistant",
+        "content": text or None,
+        "tool_calls": [
+            {
+                "id": call.id,
+                "type": "function",
+                "function": {"name": call.name, "arguments": call.arguments},
+            }
+            for call in calls
+        ],
+    }
+
+
 class ChatModel(Protocol):
     def stream(self, messages: list[Message], tools: list[Message]) -> AsyncIterator[ModelEvent]:
         """Answer the conversation, offering `tools` (none means the model must just answer)."""

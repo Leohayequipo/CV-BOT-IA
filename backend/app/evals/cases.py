@@ -11,8 +11,6 @@ from app.content.models import Locale
 EVALS_DIR = Path(__file__).resolve().parents[3] / "evals"
 
 Route = Literal["profile", "job_fit", "contact", "guardrail"]
-# The agents that exist so far; the rest of the cases wait for Phase 6
-SUPPORTED_ROUTES: frozenset[str] = frozenset({"profile", "job_fit", "guardrail"})
 # Questions whose answer comes from the content, so the answer has to cite it
 CITED_CATEGORIES = frozenset({"overview", "experience", "skills", "ai", "education", "languages"})
 
@@ -28,10 +26,6 @@ class EvalCase(BaseModel):
     policies: list[str] = Field(default_factory=list)
     must_include: list[str] = Field(default_factory=list)
     must_not_include: list[str] = Field(default_factory=list)
-
-    @property
-    def supported(self) -> bool:
-        return self.route in SUPPORTED_ROUTES
 
     @property
     def needs_citation(self) -> bool:

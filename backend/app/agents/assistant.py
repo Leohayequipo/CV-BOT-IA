@@ -16,6 +16,7 @@ from langgraph.config import get_stream_writer
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.state import CompiledStateGraph
 
+from app.agents.contact import ContactAgent
 from app.agents.graph_stream import stream_events
 from app.agents.guardrail import Guardrail, Verdict, redirect_events
 from app.agents.job_fit import JobFitAgent, build_job_fit_prompt
@@ -162,5 +163,14 @@ def build_assistant(settings: Settings, content: Content, usage: TokenSink) -> A
         search,
         build_job_fit_prompt(content.profile, policies),
     )
-    # The contact route falls back to the profile agent until its own exists
-    return Assistant(guardrail, router, {"profile": profile, "job_fit": job_fit})
+    contact = ContactAgent(
+        model(
+            "contact",
+            settings.contact_model,
+            settings.contact_max_tokens,
+            settings.contact_reasoning_effort,
+        )
+    )
+    return Assistant(
+        guardrail, router, {"profile": profile, "job_fit": job_fit, "contact": contact}
+    )
