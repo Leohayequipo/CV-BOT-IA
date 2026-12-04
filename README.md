@@ -119,4 +119,7 @@ npm run format:check && npm run lint && npm run typecheck && npm run test -- --r
 # End-to-end: starts the backend in mock mode and the built site, then drives Chromium
 npx playwright install chromium   # once
 npm run e2e
+
+# After an intended visual change: retake the screenshots on Linux, as CI compares them (needs Docker)
+npm run e2e:visual:update
 ```

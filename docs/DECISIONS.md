@@ -48,6 +48,7 @@ Why CV-BOT-IA is built the way it is. Each entry records one decision, the alter
 | 035 | The contact agent fills a card; only the visitor's click sends |
 | 036 | Evals for routing and job fit, with proposed thresholds |
 | 037 | End-to-end tests: Playwright against the real backend in mock mode |
+| 038 | Visual regression: Linux screenshots taken in Playwright's image |
 
 ---
 
@@ -515,3 +516,15 @@ Why CV-BOT-IA is built the way it is. Each entry records one decision, the alter
 **Alternatives considered:** Playwright with the network mocked in the browser (no backend to start, but it would repeat the contract in the test and miss integration bugs); Cypress (Playwright is the tool the standards already name, and it emulates phones and runs several browsers); running the real models (slow, costly and flaky: that is what the evals are for).
 
 **Trade-offs:** the job needs both toolchains and a browser download, so it takes a few minutes. The mock streams at the designed pace, so assertions wait up to 15 seconds. The ES / EN switch and the Tab key are tested only on desktop.
+
+## ADR-038 · Visual regression: Linux screenshots taken in Playwright's image
+
+*Accepted · 2026-12-04*
+
+**Decision:** `e2e/visual.spec.ts` compares three key screens of `DESIGN.md` (the first screen, a job-fit report and a contact summary) in the light and dark themes, on desktop and on a phone, with committed baselines: twelve images. Animations are off, motion is reduced and the message times are masked, so a screenshot changes only when the design does. The baselines are taken on Linux, inside Playwright's own Docker image, and CI runs the end-to-end job in that same image. `npm run e2e:visual:update` takes new baselines that way from Windows too: it copies the repository into the container without `node_modules`, `.venv`, `dist` or any `.env`, installs the dependencies there and brings back only the images. On other systems the visual tests are skipped; the rest of the end-to-end suite runs everywhere.
+
+**Why:** the site uses the system fonts (ADR-018), so the same page renders differently on Windows, macOS and Linux, and a baseline from one fails on another. Fixing the system, the browser and the fonts in one image makes the comparison exact. An intended change updates the baselines in the same PR, with the before and after in its description, as the standards ask.
+
+**Alternatives considered:** one baseline per system (three sets to keep in step, and only Linux is checked in CI); a tolerance high enough to absorb font differences (it would also absorb real regressions); a hosted visual testing service (another account and cost for twelve images).
+
+**Trade-offs:** updating the baselines needs Docker, and the first run downloads the image (about 2 GB). The CI job's image tag repeats the Playwright version of `package.json`, so a Playwright upgrade changes both and retakes the baselines.

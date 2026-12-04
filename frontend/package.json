@@ -12,7 +12,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "e2e:visual:update": "node scripts/update-visual-baselines.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.66.0",
