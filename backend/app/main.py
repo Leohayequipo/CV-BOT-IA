@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api import chat, contact, health
 from app.api.errors import register_error_handlers
 from app.api.limits import Limits
+from app.api.security_headers import SecurityHeadersMiddleware
 from app.config import Settings, get_settings
 from app.observability.tracing import Tracing
 
@@ -27,6 +28,7 @@ def create_app(settings: Settings) -> FastAPI:
     app = FastAPI(title="CV-BOT-IA API", lifespan=lifespan)
     app.state.tracing = tracing
     app.state.chat = None
+    app.add_middleware(SecurityHeadersMiddleware)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,

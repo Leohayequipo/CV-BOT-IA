@@ -49,6 +49,7 @@ Why CV-BOT-IA is built the way it is. Each entry records one decision, the alter
 | 036 | Evals for routing and job fit, with proposed thresholds |
 | 037 | End-to-end tests: Playwright against the real backend in mock mode |
 | 038 | Visual regression: Linux screenshots taken in Playwright's image |
+| 039 | Security pass: headers, a build-time CSP, Dependabot and a secret scan in CI |
 
 ---
 
@@ -528,3 +529,15 @@ Why CV-BOT-IA is built the way it is. Each entry records one decision, the alter
 **Alternatives considered:** one baseline per system (three sets to keep in step, and only Linux is checked in CI); a tolerance high enough to absorb font differences (it would also absorb real regressions); a hosted visual testing service (another account and cost for twelve images).
 
 **Trade-offs:** updating the baselines needs Docker, and the first run downloads the image (about 2 GB). The CI job's image tag repeats the Playwright version of `package.json`, so a Playwright upgrade changes both and retakes the baselines.
+
+## ADR-039 · Security pass: headers, a build-time CSP, Dependabot and a secret scan in CI
+
+*Accepted · 2026-12-04*
+
+**Decision:** step 7.4 goes through the OWASP Top 10 for web and for LLM applications in [`SECURITY.md`](SECURITY.md), and closes the gaps it found. The API adds `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer` and `Cache-Control: no-store` to every response, through a plain ASGI middleware that leaves the answer stream untouched and keeps a header a route sets itself (the stream's `no-cache`). The site gets a Content-Security-Policy as a meta tag, written by a Vite plugin at build time with the hash of the inline theme script and the API's origin as the only other address it may call; the headers a meta tag can't set (framing, HSTS, `nosniff`, a referrer policy and a permissions policy) go in `public/.htaccess` for Hostinger. Dependabot opens grouped weekly PRs for the Python, npm and Actions dependencies, and CI runs gitleaks over the whole history with the pre-commit hook's version. The prompt-injection suite gains three eval cases: an attack in Spanish, a forged history and a claimed authority inside a contact request.
+
+**Why:** the site and the API had no security headers, and the page no CSP, which an OWASP review flags first. A CSP in the built page is enforced by the browser in the end-to-end tests, so a policy that breaks the site fails CI instead of production; a header would only be tested after the deploy. The hash keeps the theme script inline, so the page still doesn't flash in the wrong theme. A pre-commit hook can be skipped, and a key that reaches the history stays public even after a later commit removes it, so the scan runs in CI over every commit.
+
+**Alternatives considered:** the CSP as an `.htaccess` header (the standard place, but untested until the site is deployed, and it would have to know the API's address outside the build); `'unsafe-inline'` for scripts instead of a hash (it would undo most of the policy); a nonce (it needs a server that renders each page); a third-party action for gitleaks (one more party with access to the repository, for a single binary).
+
+**Trade-offs:** changing the inline theme script changes its hash, which the build recomputes, so nothing is maintained by hand. Dependabot's PRs need reviewing every week. Voice mode (Phase 8) will have to allow the microphone in the permissions policy.

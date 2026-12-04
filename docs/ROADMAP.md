@@ -164,7 +164,7 @@ Goal: the repo is as impressive as the product.
 - [ ] 7.1 Evals in CI: PRs that change prompts or content fail if the score drops below the threshold
 - [x] 7.2 End-to-end tests with Playwright (main flows, mocked LLM), in CI (ADR-037)
 - [x] 7.3 Visual regression tests: Playwright screenshots of key screens in both themes, so the design can't break unnoticed (ADR-038)
-- [ ] 7.4 Security pass: OWASP checklist, prompt-injection suite, dependency and secret scanning
+- [x] 7.4 Security pass: OWASP checklist, prompt-injection suite, dependency and secret scanning ([SECURITY.md](SECURITY.md), ADR-039)
 - [ ] 7.5 README: hero GIF, architecture diagram, key decisions, eval metrics, run locally in 3 commands
 - [ ] 7.6 Recorded demo of the AI avatar project, linked from the profile card
 - [ ] 7.7 Launch: LinkedIn post, link in both CV PDFs
