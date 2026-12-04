@@ -33,7 +33,8 @@ async function ask(page: Page, question: string, label = 'Your question') {
 }
 
 async function a11yViolations(page: Page): Promise<string[]> {
-  await page.addScriptTag({ content: axeSource });
+  // Through the debugging protocol: the page's CSP rightly refuses an injected script tag
+  await page.evaluate(axeSource);
   return page.evaluate(async () => {
     const axe = (window as unknown as { axe: { run: () => Promise<AxeResults> } }).axe;
     const results = await axe.run();
@@ -112,4 +113,23 @@ test('the interface switches to Spanish', async ({ page, isMobile }) => {
   await expect(page.getByRole('textbox', { name: 'Tu pregunta' })).toBeVisible();
   await ask(page, '¿Lideró equipos?', 'Tu pregunta');
   await expect(conversation(page, 'Conversación')).toContainText('¿Lideró equipos?');
+});
+
+test('the page runs under its content security policy without a violation', async ({ page }) => {
+  const violations: string[] = [];
+  page.on('console', (message) => {
+    if (message.type() === 'error' && message.text().includes('Content Security Policy')) {
+      violations.push(message.text());
+    }
+  });
+  await page.reload();
+
+  await ask(page, 'What is ServiME?');
+  await expect(
+    conversation(page)
+      .getByText(/Sources?/)
+      .first(),
+  ).toBeVisible();
+
+  expect(violations).toEqual([]);
 });

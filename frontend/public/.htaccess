@@ -1,0 +1,12 @@
+# Security headers for the static site on Hostinger (ADR-039). The Content-Security-Policy is a
+# meta tag in index.html, written at build time with the API's address (build/csp.ts); a meta tag
+# can't forbid framing or set HSTS, so those are here.
+<IfModule mod_headers.c>
+  Header always set Strict-Transport-Security "max-age=31536000"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "DENY"
+  Header always set Content-Security-Policy "frame-ancestors 'none'"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  # Voice mode (Phase 8) would need the microphone: allow it for the site itself then
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+</IfModule>
