@@ -24,7 +24,8 @@ from app.evals.scoring import CaseResult, summarize
 from app.llm.chat import OpenAIChatModel
 from app.llm.client import async_openai_client
 from app.observability.tracing import Tracing, current_trace
-from app.schemas.chat import ChatRequest, CitationEvent, NodeEvent, TokenEvent
+from app.schemas.cards import Card, ContactSummaryCard, JobFitCard
+from app.schemas.chat import CardEvent, ChatRequest, CitationEvent, NodeEvent, TokenEvent
 
 
 class TokenCounter:
@@ -33,6 +34,21 @@ class TokenCounter:
 
     def record(self, tokens: int) -> None:
         self.tokens += tokens
+
+
+def card_text(card: Card) -> str:
+    """A card as the visitor reads it, so the judge grades what the card says too."""
+    if isinstance(card, JobFitCard):
+        rows = "\n".join(
+            f"- {row.requirement}: {row.status}. {row.evidence}" for row in card.requirements
+        )
+        return f"\n\n[Job-fit report: {card.title}]\n{rows}"
+    if isinstance(card, ContactSummaryCard):
+        return (
+            f"\n\n[Summary to confirm, with Send and Edit buttons] Name: {card.name}. "
+            f"Company: {card.company}. Email: {card.email}. Message: {card.message}"
+        )
+    return ""  # the live agents send no other card
 
 
 async def run_case(
@@ -57,6 +73,8 @@ async def run_case(
                 nodes.append(event.node)
             elif isinstance(event, CitationEvent):
                 citation_ids.append(event.id)
+            elif isinstance(event, CardEvent):
+                answer += card_text(event.data)
     except Exception as failure:  # a case that fails is a result, not a crash
         return CaseResult(case, answer, nodes, citation_ids, error=type(failure).__name__)
     finally:

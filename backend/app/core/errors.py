@@ -41,3 +41,7 @@ class UpstreamUnavailableError(ApiError):
     """The model provider failed or timed out after retries."""
 
     code = "upstream_unavailable"
+
+
+class UnusableReplyError(UpstreamUnavailableError):
+    """The model answered, but not in the shape asked for; to the visitor it's the same failure."""

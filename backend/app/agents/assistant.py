@@ -16,7 +16,9 @@ from langgraph.config import get_stream_writer
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.state import CompiledStateGraph
 
+from app.agents.graph_stream import stream_events
 from app.agents.guardrail import Guardrail, Verdict, redirect_events
+from app.agents.job_fit import JobFitAgent, build_job_fit_prompt
 from app.agents.profile_agent import ProfileAgent, build_system_prompt, read_policies
 from app.agents.router import Route, Router
 from app.config import Settings
@@ -55,10 +57,7 @@ class Assistant:
 
     async def answer(self, request: ChatRequest) -> AsyncIterator[StreamEvent]:
         state: GraphState = {"request": request}
-        async for event in self._graph.astream(state, stream_mode="custom"):
-            if not isinstance(event, StreamEvent):  # pragma: no cover - only nodes write here
-                msg = f"a node wrote {type(event).__name__}, not a stream event"
-                raise TypeError(msg)
+        async for event in stream_events(self._graph, state):
             yield event
 
     def _build(self) -> CompiledStateGraph[GraphState, None, GraphState, GraphState]:
@@ -136,11 +135,10 @@ def build_assistant(settings: Settings, content: Content, usage: TokenSink) -> A
             settings.router_reasoning_effort,
         )
     )
+    policies = read_policies(settings.content_dir)
+    search = TracedSearch(PostgresDocumentSearch(settings.database_url, embedder))
     prompt = build_system_prompt(
-        content.profile,
-        read_policies(settings.content_dir),
-        settings.contact_email,
-        settings.contact_phone,
+        content.profile, policies, settings.contact_email, settings.contact_phone
     )
     profile = ProfileAgent(
         model(
@@ -149,10 +147,20 @@ def build_assistant(settings: Settings, content: Content, usage: TokenSink) -> A
             settings.answer_max_tokens,
             settings.answer_reasoning_effort,
         ),
-        TracedSearch(PostgresDocumentSearch(settings.database_url, embedder)),
+        search,
         prompt,
         settings.max_tool_rounds,
         settings.search_results,
     )
-    # The job-fit and contact routes fall back to the profile agent until theirs exist
-    return Assistant(guardrail, router, {"profile": profile})
+    job_fit = JobFitAgent(
+        model(
+            "job_fit",
+            settings.job_fit_model,
+            settings.job_fit_max_tokens,
+            settings.job_fit_reasoning_effort,
+        ),
+        search,
+        build_job_fit_prompt(content.profile, policies),
+    )
+    # The contact route falls back to the profile agent until its own exists
+    return Assistant(guardrail, router, {"profile": profile, "job_fit": job_fit})

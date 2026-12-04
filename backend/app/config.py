@@ -60,6 +60,10 @@ class Settings(BaseSettings):
     guardrail_model: str = "gpt-5.6-luna"
     guardrail_max_tokens: int = 10
     guardrail_reasoning_effort: str = "none"
+    # The job-fit analyst writes a whole report as JSON, up to ten rows, so it needs more room
+    job_fit_model: str = "gpt-5.6-luna"
+    job_fit_max_tokens: int = 2500
+    job_fit_reasoning_effort: str = "none"
     # The supervisor's router also answers one word, on every message the guardrail lets through
     router_model: str = "gpt-5.6-luna"
     router_max_tokens: int = 10

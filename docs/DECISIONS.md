@@ -44,6 +44,7 @@ Why CV-BOT-IA is built the way it is. Each entry records one decision, the alter
 | 031 | Evals: the real assistant, a judge with a written rubric, and one pass rule per case |
 | 032 | The chat answers with the assistant; the mock stays behind a setting |
 | 033 | The supervisor: a LangGraph graph and a one-word router |
+| 034 | The job-fit analyst: a three-step subgraph that reads and writes JSON |
 
 ---
 
@@ -463,3 +464,15 @@ Why CV-BOT-IA is built the way it is. Each entry records one decision, the alter
 **Alternatives considered:** one call that both filters and routes (one call less per message, but it mixes a security decision with a product one and makes both harder to test and evaluate); routing by keywords (free, but "I'd like to talk to him" and "does he talk to clients?" share words); running the guardrail and the router in parallel (about half a second faster, but an injection would reach a second model before being stopped, and the graph would be harder to read).
 
 **Trade-offs:** one more model call per accepted message, a few tokens and a few hundred milliseconds. LangGraph is a new dependency, which ADR-009 already accepted; the graph doesn't use its checkpointer, so no conversation is stored.
+
+## ADR-034 · The job-fit analyst: a three-step subgraph that reads and writes JSON
+
+*Accepted · 2026-12-04*
+
+**Decision:** the job-fit agent is a LangGraph subgraph of three steps. `extract` asks the model for the offer's title, its requirements (ten at most) and the visitor's language, as JSON; a message without an offer ends in a fixed request to paste one. `search` looks up each requirement in the case studies (two sections each, in parallel). `assess` sends the requirements and the sections found, with the profile and the policies in a cached system prompt, and gets back JSON: a short summary and one row per requirement with its status (`met`, `partial` or `missing`) and a cited evidence sentence. The code checks the JSON against Pydantic models, numbers the citations as the profile agent does (ADR-026), streams the summary, then sends the `job_fit` card of `docs/API.md` and suggests leaving Leonardo a message. A reply that doesn't fit the shape is an `upstream_unavailable` error, so the visitor can retry. It uses its own setting, `JOB_FIT_MODEL`, with room for a whole report (`JOB_FIT_MAX_TOKENS`). For now the offer is pasted as text; uploading a PDF or Word file waits for its own decision.
+
+**Why:** the card needs data the site can count, so free text wouldn't do, and a status outside the three values would break it. Splitting extraction from assessment keeps each prompt small and lets the search look for every requirement, instead of hoping one query covers an offer. The prompt holds the honesty rules of policy 12: no score or verdict, gaps stated as plainly as strengths, B1 English never "met" against B2 or C1, and orders hidden in the offer ignored. The visitor's language, not the interface's, decides the report's language, because a Spanish question over an English offer wants a Spanish report.
+
+**Alternatives considered:** the profile agent with a job-fit prompt (one loop, but no structured card and no search per requirement); one call that extracts and assesses at once (cheaper, but the search would have to guess what to look for); OpenAI's structured outputs (stricter, but it ties the code to one provider's feature, while a checked JSON reply works with any model behind `ChatModel`).
+
+**Trade-offs:** an analysis makes two model calls and up to ten searches, so it takes a few seconds, and the summary appears all at once after the assessment rather than word by word; the cover graph shows the agent working meanwhile. A model that writes broken JSON fails the request instead of degrading it, which is visible in the traces and the evals.
