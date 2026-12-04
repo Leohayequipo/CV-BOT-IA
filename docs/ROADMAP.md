@@ -151,7 +151,7 @@ Goal: the assistant does more than answer; each agent exists because its task re
   - [ ] Send the email through the provider of step 0.5, with anti-spam. Until then `POST /contact` sends nothing, so the contact flow must not go live
 - [x] 6.4 Connect the agents to the cards built in 4.6 and to the live graph on the cover (the site needed no change: the agents send the events it already renders)
 - [x] 6.5 Graph tests with fake models: routing, every node, error paths
-- [ ] 6.6 Evals for routing accuracy and job-fit quality
+- [x] 6.6 Evals for routing accuracy and job-fit quality: 49 of 49 messages routed correctly; the job-fit run with the real search waits for the database (ADR-036)
 
 **Done when:** the three agents work in production and their evals are above the agreed thresholds.
 

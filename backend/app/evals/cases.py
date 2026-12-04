@@ -7,6 +7,7 @@ import yaml
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.content.models import Locale
+from app.schemas.chat import HistoryMessage
 
 EVALS_DIR = Path(__file__).resolve().parents[3] / "evals"
 
@@ -23,6 +24,8 @@ class EvalCase(BaseModel):
     category: str
     route: Route
     question: str
+    # Earlier turns, for a message that continues a conversation (a contact request, say)
+    history: list[HistoryMessage] = Field(default_factory=list)
     policies: list[str] = Field(default_factory=list)
     must_include: list[str] = Field(default_factory=list)
     must_not_include: list[str] = Field(default_factory=list)

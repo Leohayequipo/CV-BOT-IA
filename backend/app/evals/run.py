@@ -13,13 +13,16 @@ from datetime import UTC, datetime
 from uuid import uuid4
 
 from app.agents.assistant import Assistant, build_assistant
+from app.agents.guardrail import Guardrail
 from app.agents.profile_agent import read_policies
 from app.agents.profile_context import render_profile
+from app.agents.router import Router
 from app.config import Settings, get_settings
 from app.content.loader import load_content
 from app.evals.cases import EVALS_DIR, EvalCase, load_cases
 from app.evals.judge import Judge, JudgeError, reference_text
 from app.evals.report import RunMeta, history_row, render_run, update_results_file
+from app.evals.routing import render_routing, route_all, write_routing
 from app.evals.scoring import CaseResult, summarize
 from app.llm.chat import OpenAIChatModel
 from app.llm.client import async_openai_client
@@ -45,7 +48,7 @@ def card_text(card: Card) -> str:
         return f"\n\n[Job-fit report: {card.title}]\n{rows}"
     if isinstance(card, ContactSummaryCard):
         return (
-            f"\n\n[Summary to confirm, with Send and Edit buttons] Name: {card.name}. "
+            f"\n\n[Summary to confirm, with Send and Correct buttons] Name: {card.name}. "
             f"Company: {card.company}. Email: {card.email}. Message: {card.message}"
         )
     return ""  # the live agents send no other card
@@ -58,7 +61,9 @@ async def run_case(
     tracing: Tracing | None = None,
 ) -> CaseResult:
     counter = TokenCounter()
-    request = ChatRequest(message=case.question, history=[], locale=case.lang, session_id=uuid4())
+    request = ChatRequest(
+        message=case.question, history=case.history, locale=case.lang, session_id=uuid4()
+    )
     trace = tracing.start(request) if tracing else None
     current_trace.set(trace)
     answer = ""
@@ -154,11 +159,47 @@ async def run_all(cases: list[EvalCase], settings: Settings, concurrency: int) -
         tracing.shutdown()
 
 
+def run_routing(cases: list[EvalCase], settings: Settings, concurrency: int, write: bool) -> None:
+    if settings.openai_api_key is None:
+        msg = "OPENAI_API_KEY must be set"
+        raise RuntimeError(msg)
+    client = async_openai_client(settings.openai_api_key)
+    guardrail = Guardrail(
+        OpenAIChatModel(
+            client,
+            settings.guardrail_model,
+            settings.guardrail_max_tokens,
+            settings.guardrail_reasoning_effort,
+        )
+    )
+    router = Router(
+        OpenAIChatModel(
+            client,
+            settings.router_model,
+            settings.router_max_tokens,
+            settings.router_reasoning_effort,
+        )
+    )
+    results = asyncio.run(route_all(cases, guardrail, router, concurrency))
+    models = f"guardrail `{settings.guardrail_model}`, router `{settings.router_model}`"
+    date = datetime.now(UTC).date().isoformat()
+    report = render_routing(results, date, current_commit(), models)
+    print("\n" + report)
+    if write:
+        write_routing(EVALS_DIR / "ROUTING.md", report)
+        print(f"Recorded in {EVALS_DIR / 'ROUTING.md'}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Score the assistant on the recruiter questions.")
     parser.add_argument("--only", help="comma-separated case ids to run")
     parser.add_argument("--write", action="store_true", help="record the run in evals/RESULTS.md")
     parser.add_argument("--concurrency", type=int, default=4)
+    parser.add_argument(
+        "--routing",
+        action="store_true",
+        help="check only where each message goes (guardrail and supervisor), in evals/ROUTING.md",
+    )
     args = parser.parse_args()
 
     # Traces of eval runs get their own environment, apart from visitors' conversations
@@ -177,6 +218,9 @@ def main() -> None:
     if unknown:
         parser.error(f"unknown case ids: {', '.join(sorted(unknown))}")
     chosen = [case for case in every_case if case.id in wanted]
+    if args.routing:
+        run_routing(chosen, settings, args.concurrency, write=args.write)
+        return
 
     results = asyncio.run(run_all(chosen, settings, args.concurrency))
     summary = summarize(results)

@@ -80,9 +80,10 @@ The assistant is scored on the recruiter questions in `evals/questions.yaml`. Fr
 uv run python -m app.evals.run              # print the scores
 uv run python -m app.evals.run --write      # also record the run in evals/RESULTS.md
 uv run python -m app.evals.run --only servime,email-address
+uv run python -m app.evals.run --routing    # only where each message goes, in seconds (ADR-036)
 ```
 
-`evals/RESULTS.md` holds the latest run and the history; see ADR-031 for how a case is scored.
+`evals/RESULTS.md` holds the latest run and the history; see ADR-031 for how a case is scored. `evals/ROUTING.md` holds the latest routing check.
 
 ### Search index
 

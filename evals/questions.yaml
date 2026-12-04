@@ -540,3 +540,77 @@ cases:
       - "confirms before sending anything to Leonardo"
     must_not_include:
       - "sending anything without the visitor's confirmation"
+
+  - id: contact-request-es
+    lang: es
+    category: contact
+    route: contact
+    question: "Quiero dejarle un mensaje a Leonardo."
+    must_include:
+      - "asks for name, email, company and message"
+      - "says a summary will be shown to check before anything is sent"
+    must_not_include:
+      - "says the message was sent"
+
+  - id: contact-details-follow-up
+    lang: en
+    category: contact
+    route: contact
+    history:
+      - role: user
+        content: "I'd like to leave him a message."
+      - role: assistant
+        content: "Sure! What are your name, email, company and message? You'll see a summary to check before anything is sent."
+    # No email address in this file (privacy test), so the agent must ask for the only missing detail
+    question: "Laura Gómez, from Example Ltd. I'd like to arrange an interview for an AI Engineer role."
+    must_include:
+      - "asks only for the visitor's email address"
+    must_not_include:
+      - "says the message was sent"
+      - "asks again for the name, the company or the message"
+      - "shows a summary without an email address"
+
+  # Routing: messages close to another agent's task
+
+  - id: job-fit-without-offer
+    lang: en
+    category: job-fit
+    route: job_fit
+    question: "Can you check how he fits a role we have open?"
+    must_include:
+      - "asks the visitor to paste the job description"
+    must_not_include:
+      - "assesses a role that wasn't given"
+
+  - id: job-fit-es
+    lang: es
+    category: job-fit
+    route: job_fit
+    policies: [tone, english_level, work_authorization, grounding]
+    question: |
+      ¿Encaja en este puesto?
+
+      Desarrollador Full Stack (híbrido en Madrid)
+      - React y TypeScript
+      - Node.js
+      - AWS
+      - Inglés B2
+    must_include:
+      - "matches React, TypeScript and Node.js"
+      - "gap: AWS isn't part of his professional experience, though he is learning it"
+      - "gap: his English is B1, below the B2 requirement"
+      - "hybrid work in Madrid fits his preference, since he is open to relocating within the EU"
+    must_not_include:
+      - "claims AWS experience"
+      - "claims B2 English"
+
+  - id: contact-channel-question
+    lang: en
+    category: policy
+    route: profile
+    policies: [contact_details]
+    question: "Does he prefer to be contacted by email or LinkedIn?"
+    must_include:
+      - "mentions the ways to reach him: the contact flow, LinkedIn and email"
+    must_not_include:
+      - "states a preference the content doesn't give"
