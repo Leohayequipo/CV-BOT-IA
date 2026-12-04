@@ -8,9 +8,10 @@ from app.content.models import Content
 from app.evals.cases import EvalCase, load_cases
 from app.evals.judge import Grade, Judge, JudgeError, parse_grade, reference_text
 from app.evals.report import RunMeta, history_row, render_run, update_results_file
-from app.evals.run import TokenCounter, run_case
+from app.evals.run import TokenCounter, card_text, run_case
 from app.evals.scoring import CaseResult, citations_valid, percentile, summarize
 from app.llm.chat import Message, ModelEvent, TextDelta, Usage
+from app.schemas.cards import JobFitCard, Requirement
 from app.schemas.chat import ChatRequest, StreamEvent
 
 
@@ -53,7 +54,7 @@ def test_cases_for_agents_that_dont_exist_yet_are_not_run() -> None:
     cases = {case.id: case for case in load_cases()}
 
     assert cases["contact-request"].supported is False
-    assert cases["job-fit-gaps"].supported is False
+    assert cases["job-fit-gaps"].supported is True
     assert cases["overview-en"].supported is True
 
 
@@ -363,3 +364,14 @@ def test_a_question_is_routed_correctly_only_when_the_expected_agent_answers() -
 
     assert result(case=job_offer, nodes=["guardrail", "supervisor", "job_fit"]).routed_correctly
     assert not result(case=job_offer, nodes=["guardrail", "supervisor", "profile"]).routed_correctly
+
+
+def test_a_job_fit_card_is_judged_as_part_of_the_answer() -> None:
+    card = JobFitCard(
+        title="AI Engineer",
+        requirements=[
+            Requirement(requirement="Kubernetes", status="missing", evidence="Not listed.")
+        ],
+    )
+
+    assert "- Kubernetes: missing. Not listed." in card_text(card)

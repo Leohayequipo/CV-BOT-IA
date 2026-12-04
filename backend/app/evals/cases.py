@@ -12,7 +12,7 @@ EVALS_DIR = Path(__file__).resolve().parents[3] / "evals"
 
 Route = Literal["profile", "job_fit", "contact", "guardrail"]
 # The agents that exist so far; the rest of the cases wait for Phase 6
-SUPPORTED_ROUTES: frozenset[str] = frozenset({"profile", "guardrail"})
+SUPPORTED_ROUTES: frozenset[str] = frozenset({"profile", "job_fit", "guardrail"})
 # Questions whose answer comes from the content, so the answer has to cite it
 CITED_CATEGORIES = frozenset({"overview", "experience", "skills", "ai", "education", "languages"})
 
