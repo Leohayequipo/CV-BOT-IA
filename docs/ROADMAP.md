@@ -147,6 +147,8 @@ Goal: the assistant does more than answer; each agent exists because its task re
   - [x] Pasted offer → requirements → evidence → report card (ADR-034)
   - [ ] Upload a PDF or Word file. Needs Leonardo's decision: it changes the API contract and adds a parsing library
 - [ ] 6.3 Contact agent: collects name, email, company and message, confirms, and emails a summary to Leonardo (anti-spam included)
+  - [x] The agent collects the details over several turns and shows the summary card to confirm (ADR-035)
+  - [ ] Send the email through the provider of step 0.5, with anti-spam. Until then `POST /contact` sends nothing, so the contact flow must not go live
 - [ ] 6.4 Connect the agents to the cards built in 4.6 and to the live graph on the cover
 - [ ] 6.5 Graph tests with fake models: routing, every node, error paths
 - [ ] 6.6 Evals for routing accuracy and job-fit quality

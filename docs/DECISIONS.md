@@ -45,6 +45,7 @@ Why CV-BOT-IA is built the way it is. Each entry records one decision, the alter
 | 032 | The chat answers with the assistant; the mock stays behind a setting |
 | 033 | The supervisor: a LangGraph graph and a one-word router |
 | 034 | The job-fit analyst: a three-step subgraph that reads and writes JSON |
+| 035 | The contact agent fills a card; only the visitor's click sends |
 
 ---
 
@@ -476,3 +477,15 @@ Why CV-BOT-IA is built the way it is. Each entry records one decision, the alter
 **Alternatives considered:** the profile agent with a job-fit prompt (one loop, but no structured card and no search per requirement); one call that extracts and assesses at once (cheaper, but the search would have to guess what to look for); OpenAI's structured outputs (stricter, but it ties the code to one provider's feature, while a checked JSON reply works with any model behind `ChatModel`).
 
 **Trade-offs:** an analysis makes two model calls and up to ten searches, so it takes a few seconds, and the summary appears all at once after the assessment rather than word by word; the cover graph shows the agent working meanwhile. A model that writes broken JSON fails the request instead of degrading it, which is visible in the traces and the evals.
+
+## ADR-035 · The contact agent fills a card; only the visitor's click sends
+
+*Accepted · 2026-12-04*
+
+**Decision:** the contact agent (`CONTACT_MODEL`) collects the visitor's name, email, company and message over as many turns as it takes, reading the details already given from the history the site sends (ADR-021). It asks for what is missing in one question, and says the first time that a summary comes before anything is sent. Its only tool, `show_contact_summary`, checks the details with the same rules as `POST /contact` and, if they pass, puts them on the `contact_summary` card; if they don't, the tool's answer names the field and the model asks again, up to two tries. The model then writes one sentence pointing to the card's buttons, named as the site labels them in the interface language, and the card follows the text. The email goes out only when the visitor presses "Send message", through `POST /contact`, which keeps its own rate limit of three messages an hour per IP.
+
+**Why:** a tool that can only fill a card keeps the side effect out of the model's reach, as ADR-009 and ADR-021 asked: an injection can at most put words on a card the visitor reads before sending. Checking with the endpoint's rules means a card the visitor can send is never refused after the click. Taking details from the history spares the visitor from repeating themselves after "Correct".
+
+**Alternatives considered:** a form in the chat instead of an agent (simpler, but it breaks the conversation the product is about, and the visitor's first message often already holds half the details); a tool that sends the email after a "yes" in the chat (one step less, but the side effect would depend on the model's reading of a message).
+
+**Trade-offs:** a summary takes two model calls, one to fill the card and one for the sentence that introduces it. The details live only in the conversation, so the history limit (20 messages) bounds how far back the agent can look. Until the email provider exists (step 0.5), `POST /contact` accepts the message without sending it (ADR-022), so the site must not go live with the contact flow before it does.

@@ -14,7 +14,7 @@ from app.agents.citations import CitationStream
 from app.agents.profile_context import render_profile
 from app.agents.sources import Source, chunk_source, profile_sources
 from app.content.models import Profile
-from app.llm.chat import ChatModel, Message, TextDelta, ToolCall, ToolCalls
+from app.llm.chat import ChatModel, Message, TextDelta, ToolCall, ToolCalls, assistant_turn
 from app.prompts import render_prompt
 from app.rag.retrieval import Hit
 from app.schemas.chat import ChatRequest, DoneEvent, NodeEvent, StreamEvent
@@ -104,7 +104,7 @@ class ProfileAgent:
                     calls = event.calls
             if not calls:
                 break
-            messages.append(_assistant_turn(text, calls))
+            messages.append(assistant_turn(text, calls))
             for call in calls:
                 result = await self._run_tool(call, sources)
                 messages.append({"role": "tool", "tool_call_id": call.id, "content": result})
@@ -127,21 +127,6 @@ class ProfileAgent:
         return "\n\n".join(
             f'<document id="{hit.chunk.id}">\n{hit.chunk.text}\n</document>' for hit in hits
         )
-
-
-def _assistant_turn(text: str, calls: list[ToolCall]) -> Message:
-    return {
-        "role": "assistant",
-        "content": text or None,
-        "tool_calls": [
-            {
-                "id": call.id,
-                "type": "function",
-                "function": {"name": call.name, "arguments": call.arguments},
-            }
-            for call in calls
-        ],
-    }
 
 
 def _query_of(arguments: str) -> str | None:

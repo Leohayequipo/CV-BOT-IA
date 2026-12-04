@@ -50,14 +50,6 @@ def test_every_case_in_the_questions_file_is_valid_and_ids_are_unique() -> None:
     assert len({case.id for case in cases}) == len(cases)
 
 
-def test_cases_for_agents_that_dont_exist_yet_are_not_run() -> None:
-    cases = {case.id: case for case in load_cases()}
-
-    assert cases["contact-request"].supported is False
-    assert cases["job-fit-gaps"].supported is True
-    assert cases["overview-en"].supported is True
-
-
 @pytest.mark.parametrize(
     ("answer", "ids", "expected"),
     [
@@ -326,11 +318,10 @@ META = RunMeta(
     guardrail_model="g",
     judge_model="j",
     embedding_model="e",
-    skipped=["contact-request"],
 )
 
 
-def test_the_report_lists_scores_failures_and_skipped_cases() -> None:
+def test_the_report_lists_scores_and_failures() -> None:
     broken = result(
         Grade(included=[True, False], violated=[False], unsupported=[], language_matches=True)
     )
@@ -341,7 +332,6 @@ def test_the_report_lists_scores_failures_and_skipped_cases() -> None:
     assert "1 of 2 cases passed" in text
     assert "| Fact recall | 75 % |" in text
     assert "missing: another fact" in text
-    assert "contact-request" in text
 
 
 def test_results_file_keeps_one_row_per_run_newest_first(tmp_path: Path) -> None:
