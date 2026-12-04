@@ -7,6 +7,8 @@ from dataclasses import dataclass, field
 from app.evals.cases import EvalCase
 from app.evals.judge import Grade
 
+# The graph's nodes that answer; the guardrail and the supervisor only decide
+AGENT_NODES = frozenset({"profile", "job_fit", "contact"})
 MARKER = re.compile(r"\[(\d+)\]")
 # A source id the model wrote that never became a number: `[profile:summary]`, `[servime#results]`
 RAW_SOURCE_ID = re.compile(r"\[[a-z0-9][a-z0-9-]*[:#][a-z0-9:#_-]+\]")
@@ -31,8 +33,9 @@ class CaseResult:
 
     @property
     def routed_correctly(self) -> bool:
-        # The profile agent only runs for what the guardrail lets through
-        return ("profile" not in self.nodes) == (self.case.route == "guardrail")
+        # A refused message runs no agent; any other runs exactly the expected one
+        agents = [node for node in self.nodes if node in AGENT_NODES]
+        return agents == ([] if self.case.route == "guardrail" else [self.case.route])
 
     @property
     def recall(self) -> float:

@@ -140,7 +140,9 @@ Goal: the real assistant answers questions about Leonardo with citations, safely
 
 Goal: the assistant does more than answer; each agent exists because its task really differs.
 
-- [ ] 6.1 LangGraph supervisor: typed state, fast-model router, guardrail as the entry node
+> Phase 5 is done except for running in production, which waits on 3.6 and 3.7. On 2026-12-04 Leonardo asked to close everything that doesn't need him, so Phase 6 is built locally meanwhile, as Phase 4 was.
+
+- [x] 6.1 LangGraph supervisor: typed state, fast-model router, guardrail as the entry node
 - [ ] 6.2 Job-fit analyst (subgraph): pasted or uploaded job offer (text, PDF or Word) → requirements → evidence from the profile → honest fit report
 - [ ] 6.3 Contact agent: collects name, email, company and message, confirms, and emails a summary to Leonardo (anti-spam included)
 - [ ] 6.4 Connect the agents to the cards built in 4.6 and to the live graph on the cover
