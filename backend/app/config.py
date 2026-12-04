@@ -60,6 +60,10 @@ class Settings(BaseSettings):
     guardrail_model: str = "gpt-5.6-luna"
     guardrail_max_tokens: int = 10
     guardrail_reasoning_effort: str = "none"
+    # The supervisor's router also answers one word, on every message the guardrail lets through
+    router_model: str = "gpt-5.6-luna"
+    router_max_tokens: int = 10
+    router_reasoning_effort: str = "none"
     # The evals' judge reads each answer against the content with a written rubric; its model is
     # pinned here so scores stay comparable between runs
     judge_model: str = "gpt-5.6-luna"

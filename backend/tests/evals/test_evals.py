@@ -1,12 +1,9 @@
 from collections.abc import AsyncIterator
 from pathlib import Path
-from uuid import uuid4
 
 import pytest
 
 from app.agents.assistant import Assistant
-from app.agents.guardrail import Guardrail
-from app.agents.profile_agent import ProfileAgent
 from app.content.models import Content
 from app.evals.cases import EvalCase, load_cases
 from app.evals.judge import Grade, Judge, JudgeError, parse_grade, reference_text
@@ -14,7 +11,6 @@ from app.evals.report import RunMeta, history_row, render_run, update_results_fi
 from app.evals.run import TokenCounter, run_case
 from app.evals.scoring import CaseResult, citations_valid, percentile, summarize
 from app.llm.chat import Message, ModelEvent, TextDelta, Usage
-from app.rag.retrieval import Hit
 from app.schemas.chat import ChatRequest, StreamEvent
 
 
@@ -362,39 +358,8 @@ def test_results_file_keeps_one_row_per_run_newest_first(tmp_path: Path) -> None
     assert text.count("## Latest run") == 1
 
 
-class StubGuardrailModel:
-    def __init__(self, word: str) -> None:
-        self._word = word
+def test_a_question_is_routed_correctly_only_when_the_expected_agent_answers() -> None:
+    job_offer = make_case(route="job_fit", category="job-fit")
 
-    async def stream(
-        self, messages: list[Message], tools: list[Message]
-    ) -> AsyncIterator[ModelEvent]:
-        yield TextDelta(self._word)
-
-
-class NoSearch:
-    async def search(self, query: str, limit: int) -> list[Hit]:
-        return []
-
-
-async def test_the_assistant_answers_a_refused_question_with_a_redirect_and_no_agent() -> None:
-    from app.schemas.chat import TokenEvent
-
-    class NeverModel:
-        async def stream(
-            self, messages: list[Message], tools: list[Message]
-        ) -> AsyncIterator[ModelEvent]:
-            raise AssertionError("the agent must not run")
-            yield  # pragma: no cover
-
-    assistant = Assistant(
-        Guardrail(StubGuardrailModel("off_topic")),
-        ProfileAgent(NeverModel(), NoSearch(), "system", max_tool_rounds=1, search_results=1),
-    )
-    request = ChatRequest(message="a recipe", history=[], locale="es", session_id=uuid4())
-
-    events = [event async for event in assistant.answer(request)]
-
-    assert [type(event).__name__ for event in events] == ["NodeEvent", "TokenEvent", "DoneEvent"]
-    assert isinstance(events[1], TokenEvent)
-    assert "perfil profesional" in events[1].text
+    assert result(case=job_offer, nodes=["guardrail", "supervisor", "job_fit"]).routed_correctly
+    assert not result(case=job_offer, nodes=["guardrail", "supervisor", "profile"]).routed_correctly

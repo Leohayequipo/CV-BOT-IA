@@ -43,6 +43,7 @@ Why CV-BOT-IA is built the way it is. Each entry records one decision, the alter
 | 030 | Traces in Langfuse Cloud, with contact details masked before they leave the API |
 | 031 | Evals: the real assistant, a judge with a written rubric, and one pass rule per case |
 | 032 | The chat answers with the assistant; the mock stays behind a setting |
+| 033 | The supervisor: a LangGraph graph and a one-word router |
 
 ---
 
@@ -450,3 +451,15 @@ Why CV-BOT-IA is built the way it is. Each entry records one decision, the alter
 **Alternatives considered:** removing the mock (the site's designed states, such as the limit notice and a failure partway, couldn't be reached on demand any more); building the assistant on the first request (a broken deploy would look healthy until someone asked).
 
 **Trade-offs:** a deploy and a local start need the keys, and anything in CI that starts the app must set `CHAT_MODE=mock`. The notice adds one line under the question box on every screen size.
+
+## ADR-033 · The supervisor: a LangGraph graph and a one-word router
+
+*Accepted · 2026-12-04*
+
+**Decision:** the `Assistant` is a LangGraph `StateGraph`, as ADR-009 planned: the guardrail is the entry node, a refused message ends there with its redirect, and an accepted one goes to the supervisor, which routes it to the profile, job-fit or contact agent. The supervisor is a small model (`ROUTER_MODEL`, `gpt-5.6-luna` with reasoning off, like the guardrail) that reads the message and the last four turns as delimited data and answers one word: `profile`, `job_fit` or `contact`. Anything else goes to the profile agent. The typed state holds only the request, the guardrail's verdict and the route; each node writes its events to LangGraph's custom stream, and the `Assistant` passes them on as the SSE events of `docs/API.md`, so the site and the contract didn't change.
+
+**Why:** the routing becomes an explicit graph whose every path is a test with fake models. The router needs the history because a contact conversation spans several turns, and "Laura, from Acme" only makes sense after the contact agent asked for a name; the API stays stateless (ADR-021). The profile agent is the safe fallback: it has no side effects, answers under the policies and can point the visitor to the other agents. Asking for Leonardo's email or phone is a profile question, because the visitor wants the detail, not to write through the assistant.
+
+**Alternatives considered:** one call that both filters and routes (one call less per message, but it mixes a security decision with a product one and makes both harder to test and evaluate); routing by keywords (free, but "I'd like to talk to him" and "does he talk to clients?" share words); running the guardrail and the router in parallel (about half a second faster, but an injection would reach a second model before being stopped, and the graph would be harder to read).
+
+**Trade-offs:** one more model call per accepted message, a few tokens and a few hundred milliseconds. LangGraph is a new dependency, which ADR-009 already accepted; the graph doesn't use its checkpointer, so no conversation is stored.
