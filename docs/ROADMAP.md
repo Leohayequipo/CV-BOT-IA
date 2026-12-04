@@ -150,7 +150,7 @@ Goal: the assistant does more than answer; each agent exists because its task re
   - [x] The agent collects the details over several turns and shows the summary card to confirm (ADR-035)
   - [ ] Send the email through the provider of step 0.5, with anti-spam. Until then `POST /contact` sends nothing, so the contact flow must not go live
 - [x] 6.4 Connect the agents to the cards built in 4.6 and to the live graph on the cover (the site needed no change: the agents send the events it already renders)
-- [ ] 6.5 Graph tests with fake models: routing, every node, error paths
+- [x] 6.5 Graph tests with fake models: routing, every node, error paths
 - [ ] 6.6 Evals for routing accuracy and job-fit quality
 
 **Done when:** the three agents work in production and their evals are above the agreed thresholds.

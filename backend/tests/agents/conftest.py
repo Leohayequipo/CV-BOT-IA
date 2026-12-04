@@ -4,6 +4,7 @@ from collections.abc import AsyncIterator
 from uuid import uuid4
 
 from app.content.models import Locale
+from app.core.errors import UpstreamUnavailableError
 from app.llm.chat import Message, ModelEvent, TextDelta
 from app.schemas.chat import ChatRequest, HistoryMessage, StreamEvent
 
@@ -45,3 +46,13 @@ def ask(
 
 async def collect(stream: AsyncIterator[StreamEvent]) -> list[StreamEvent]:
     return [event async for event in stream]
+
+
+class DownModel:
+    """A provider that is down: every call fails as the real client reports it."""
+
+    async def stream(
+        self, messages: list[Message], tools: list[Message]
+    ) -> AsyncIterator[ModelEvent]:
+        raise UpstreamUnavailableError
+        yield  # pragma: no cover - makes this an async generator

@@ -8,7 +8,7 @@ from app.agents.job_fit import (
     MAX_REQUIREMENTS,
     JobFitAgent,
 )
-from app.core.errors import UnusableReplyError
+from app.core.errors import UnusableReplyError, UpstreamUnavailableError
 from app.llm.chat import ModelEvent, TextDelta
 from app.rag.chunking import Chunk
 from app.rag.retrieval import Hit
@@ -210,3 +210,16 @@ async def test_an_assessment_that_is_not_the_report_asked_for_fails_as_unusable(
 
     with pytest.raises(UnusableReplyError):
         await collect(agent(model).answer(ask(OFFER)))
+
+
+async def test_a_search_failure_fails_the_analysis_before_the_assessment() -> None:
+    class DownSearch:
+        async def search(self, query: str, limit: int) -> list[Hit]:
+            raise UpstreamUnavailableError
+
+    model = TurnsModel(extracted("Python"))
+
+    with pytest.raises(UpstreamUnavailableError):
+        await collect(JobFitAgent(model, DownSearch(), "system").answer(ask(OFFER)))
+
+    assert len(model.requests) == 1
