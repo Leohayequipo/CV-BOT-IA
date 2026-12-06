@@ -10,20 +10,19 @@ These are open, and each one blocks the launch:
 
 - **The contact flow sends nothing yet.** `POST /contact` accepts a confirmed message without emailing it, until the provider of step 0.5 exists (ADR-035). The site would tell a recruiter their message was sent.
 - **HTTPS** on both domains (step 3.7). HSTS in `frontend/public/.htaccess` only takes effect over HTTPS.
-- **GitHub settings** (step 0.6): branch protection on `main` with green CI required, and GitHub's secret scanning and push protection, which are free for public repositories.
 
 ## OWASP Top 10 (web)
 
 | Risk | How it is handled | Tested in |
 |---|---|---|
 | A01 Broken access control | Nothing is private: no accounts, no stored conversations (ADR-021). The one action with a side effect, the email to Leonardo, needs the visitor's click and has its own rate limit | `tests/api/test_contact.py`, `test_limits.py` |
-| A02 Cryptographic failures | Keys live in platform secrets and `.env` files Git ignores; `SecretStr` keeps them out of logs. HTTPS and HSTS on both domains (step 3.7) | gitleaks, in the pre-commit hook and in CI |
+| A02 Cryptographic failures | Keys live in platform secrets and `.env` files Git ignores; `SecretStr` keeps them out of logs. HTTPS and HSTS on both domains (step 3.7) | gitleaks, in the pre-commit hook and in CI; GitHub's secret scanning and push protection |
 | A03 Injection | SQL always goes through psycopg parameters (`rag/store.py`). The site renders answers with its own Markdown subset, never as HTML (ADR-024) | `tests/rag/`, `src/lib/markdown.test.ts` |
 | A04 Insecure design | Stateless API, confirm-before-send, and a daily token budget that caps the cost whatever visitors do (ADR-021, ADR-029) | `tests/core/test_limits.py` |
 | A05 Security misconfiguration | CORS allows only the site's origin. Every API response says `nosniff`, `DENY` framing, `no-referrer` and `no-store`. The page has a Content-Security-Policy written at build time: scripts, styles and images only from the site, the inline theme script by its hash, and `connect-src` limited to the API (ADR-039). The interactive API docs at `/docs` stay on: the contract is public anyway | `tests/api/test_cors.py`, `test_security_headers.py`, `build/csp.test.ts`, the CSP end-to-end test |
 | A06 Vulnerable components | Locked dependencies (`uv.lock`, `package-lock.json`), weekly Dependabot PRs for Python, npm and Actions. On 2026-12-04, `npm audit` found 0 vulnerabilities and `pip-audit` none in the 221 backend packages | `.github/dependabot.yml` |
 | A07 Authentication failures | There is no authentication to fail. Rate limits per session and per IP stand in for identity where abuse matters | `tests/api/test_limits.py` |
-| A08 Integrity failures | CI checks every PR, gitleaks scans the whole history in CI as well as in the pre-commit hook, and deploys run only from `main` (step 3.6) | `.github/workflows/ci.yml` |
+| A08 Integrity failures | `main` only takes pull requests with green CI, admins included (step 0.6). gitleaks scans the whole history in CI as well as in the pre-commit hook, and deploys run only from `main` (step 3.6) | `.github/workflows/ci.yml` |
 | A09 Logging and monitoring | Every request is traced in Langfuse with emails and phone numbers masked before they leave the API, and failures are logged with their stack trace, never shown to the visitor (ADR-030) | `tests/observability/`, `tests/api/test_errors.py` |
 | A10 Server-side request forgery | The backend never fetches a URL a visitor gives. Uploading an offer as a file (step 6.2) will need its own review | n/a |
 
