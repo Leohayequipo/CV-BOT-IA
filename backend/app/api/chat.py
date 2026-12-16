@@ -16,7 +16,12 @@ from app.api.limits import Limits, get_limits, visitor_ip
 from app.config import Settings, get_settings
 from app.content.loader import load_content
 from app.content.models import Content
-from app.core.errors import ApiError, InvalidRequestError, MessageTooLongError
+from app.core.errors import (
+    ApiError,
+    InvalidRequestError,
+    MessageTooLongError,
+    UpstreamUnavailableError,
+)
 from app.observability.tracing import Tracing, current_trace
 from app.schemas.chat import ChatRequest, ErrorEvent, NodeEvent, StreamEvent, TokenEvent
 
@@ -100,6 +105,9 @@ async def chat(
             yield _to_sse(event)
     except ApiError as error:
         failure = error.code
+        # The visitor gets a friendly message; the cause, such as an account without credit, is here
+        if isinstance(error, UpstreamUnavailableError):
+            logger.error("The model provider failed", exc_info=error)
         message = error_message(error.code, question.locale)
         yield _to_sse(ErrorEvent(code=error.code, message=message, retry_after=error.retry_after))
     except Exception:
