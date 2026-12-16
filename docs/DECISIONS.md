@@ -541,3 +541,15 @@ Why CV-BOT-IA is built the way it is. Each entry records one decision, the alter
 **Alternatives considered:** the CSP as an `.htaccess` header (the standard place, but untested until the site is deployed, and it would have to know the API's address outside the build); `'unsafe-inline'` for scripts instead of a hash (it would undo most of the policy); a nonce (it needs a server that renders each page); a third-party action for gitleaks (one more party with access to the repository, for a single binary).
 
 **Trade-offs:** changing the inline theme script changes its hash, which the build recomputes, so nothing is maintained by hand. Dependabot's PRs need reviewing every week. Voice mode (Phase 8) will have to allow the microphone in the permissions policy.
+
+## ADR-040 · The API ships as a container built from the repository root
+
+*Accepted · 2026-12-16*
+
+**Decision:** Railway builds the API from `backend/Dockerfile`, with the repository root as the build context, following `railway.json`. The image holds the locked production dependencies, `backend/app` and `content/`, and runs as a user without privileges. `.dockerignore` lists what may enter and leaves everything else out. `/health` must answer before a new version takes traffic, and shows the commit that Railway deployed. There is one replica and it doesn't sleep. CI builds the same image and starts it in mock mode with 512 MB of memory on every PR.
+
+**Why:** the API reads `content/`, which is outside `backend/` because the site reads it too, so Railway's usual setup for a monorepo (a root directory per service) would leave the facts out of the build. A Dockerfile states exactly what runs, works the same in CI and on a laptop, and keeps the move to another host cheap. An allow-list in `.dockerignore` means a local `.env` can't end up in an image. The rate limits and the token budget live in memory (ADR-029), so a second replica would double them and a sleeping service would forget them.
+
+**Alternatives considered:** Railpack, Railway's automatic builder (no file to maintain, but it builds from one directory and only runs on Railway); a copy of `content/` inside `backend/` (two copies of the facts to keep in step); Google Cloud Run, which can cost nothing at this load (it stops idle instances, so the limits would have to move to a shared store first).
+
+**Trade-offs:** the base image and uv versions are pinned in the Dockerfile and updated by hand. Building the image makes the backend job of CI a little longer.

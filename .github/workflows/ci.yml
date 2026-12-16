@@ -59,6 +59,16 @@ jobs:
       - name: Test
         run: uv run pytest
 
+      # The image Railway builds (ADR-040), started the way Railway starts it
+      - name: Build the API image and check that it answers
+        working-directory: .
+        run: |
+          docker build --file backend/Dockerfile --tag cv-bot-api .
+          docker run --detach --name api --memory 512m --publish 9000:9000 \
+            --env PORT=9000 --env CHAT_MODE=mock cv-bot-api
+          curl --silent --fail --retry 30 --retry-delay 1 --retry-all-errors \
+            http://localhost:9000/health || { docker logs api; exit 1; }
+
   frontend:
     name: Frontend
     runs-on: ubuntu-latest
