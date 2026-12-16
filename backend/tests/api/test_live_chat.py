@@ -27,7 +27,7 @@ class ScriptedAssistant:
         yield NodeEvent(node="guardrail")
         yield TokenEvent(text="He builds ")
         if self._fail:
-            raise UpstreamUnavailableError
+            raise UpstreamUnavailableError from RuntimeError("no credits remaining")
         yield TokenEvent(text="AI products.")
         yield DoneEvent(suggestions=[])
 
@@ -108,6 +108,16 @@ async def test_a_failure_in_the_assistant_ends_the_stream_with_an_error_event(
     names = [name for name, _ in events_of(response.text)]
     assert names == ["node", "token", "error"]
     assert events_of(response.text)[-1][1]["code"] == "upstream_unavailable"
+
+
+async def test_a_provider_failure_is_logged_with_its_cause(
+    settings: Settings, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    monkeypatch.setattr(chat_module, "build_assistant", lambda *_: ScriptedAssistant(fail=True))
+
+    await post(live_app(settings))
+
+    assert "no credits remaining" in caplog.text
 
 
 async def test_the_mock_commands_are_ordinary_questions_in_live_mode(

@@ -96,8 +96,9 @@ Goal: an empty "hello world" travels from a push on `main` to production automat
 > 3.6 and 3.7 need the domain and the hosting accounts (steps 0.4 and 0.5). Meanwhile, Leonardo decided on 2026-10-31 to build Phase 4 locally, the only step taken out of order.
 
 - [ ] 3.6 Deploy: frontend to Hostinger by FTP, backend to Railway, both on merge to `main`; the phone number reaches both from deployment secrets (ADR-016)
-  - [x] The API's container and Railway's configuration, checked in CI (ADR-040)
-  - [ ] The Railway service, deploying `main` after a green CI
+  - [x] The API's container, checked in CI (ADR-040)
+  - [x] The Railway service, running on the free plan
+  - [ ] Railway deploying `main` by itself after a green CI
   - [ ] The site on Hostinger
 - [ ] 3.7 DNS: domain → Hostinger, `api.` subdomain → Railway, HTTPS on both
 - [x] 3.8 PR template + issue templates
