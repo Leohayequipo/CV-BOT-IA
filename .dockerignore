@@ -1,0 +1,8 @@
+# Only what the API needs enters the image, so a local .env never can (ADR-040)
+*
+!backend/app
+!backend/pyproject.toml
+!backend/uv.lock
+!content
+**/__pycache__
+**/.env*

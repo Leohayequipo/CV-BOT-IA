@@ -108,6 +108,13 @@ In mock mode these messages force the cases a real model can't produce on demand
 | `mock: fail` | A few words, then an `upstream_unavailable` error event |
 | `mock: limit` | `429` with `Retry-After`, before any event |
 
+To run the API as Railway does, in its container (ADR-040), from the repository root:
+
+```bash
+docker build -f backend/Dockerfile -t cv-bot-api .
+docker run --rm -p 8001:8001 -e CHAT_MODE=mock cv-bot-api
+```
+
 ### Frontend
 
 It needs Node 26, the version in `frontend/.nvmrc`.
