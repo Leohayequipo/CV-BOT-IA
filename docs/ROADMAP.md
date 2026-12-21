@@ -16,7 +16,7 @@ This file is the step-by-step guide for building it. Work happens one step at a 
 ## Architecture at a glance
 
 ```
-React + Vite + Tailwind (Hostinger, static)
+React + Vite + Tailwind (GitHub Pages, static)
         │  POST /chat  (Server-Sent Events)
         ▼
 FastAPI + LangGraph (Railway)
@@ -95,12 +95,13 @@ Goal: an empty "hello world" travels from a push on `main` to production automat
 - [x] 3.5 GitHub Actions CI: add the frontend job (lint, type-check, test, build) next to the backend job from 1.6
 > 3.6 and 3.7 need the domain and the hosting accounts (steps 0.4 and 0.5). Meanwhile, Leonardo decided on 2026-10-31 to build Phase 4 locally, the only step taken out of order.
 
-- [ ] 3.6 Deploy: frontend to Hostinger by FTP, backend to Railway, both on merge to `main`; the phone number reaches both from deployment secrets (ADR-016)
+- [ ] 3.6 Deploy: frontend to GitHub Pages (ADR-043), backend to Railway, both on merge to `main`; the phone number reaches both from deployment secrets (ADR-016)
   - [x] The API's container, checked in CI (ADR-040)
   - [x] The Railway service, running on the free plan
   - [ ] Railway deploying `main` by itself after a green CI
-  - [ ] The site on Hostinger
-- [ ] 3.7 DNS: domain → Hostinger, `api.` subdomain → Railway, HTTPS on both
+  - [x] The site on GitHub Pages, live since 2026-12-21 at <https://leohayequipo.github.io>
+  - [ ] Both deploys on merge to `main`; today each one is a command
+- [ ] 3.7 A domain of his own (optional): the current addresses already have HTTPS
 - [x] 3.8 PR template + issue templates
 
 **Done when:** the production domain shows the frontend, `api.<domain>/health` answers, and CI is green.

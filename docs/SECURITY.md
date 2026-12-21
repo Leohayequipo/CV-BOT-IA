@@ -4,11 +4,9 @@ The security pass of step 7.4, against the OWASP Top 10 for web applications and
 
 What the system holds: no accounts, no visitor data at rest, and no secret a visitor could reach. The assets worth protecting are Leonardo's contact details (shared on purpose, but never in the repository), the model budget, the email channel to Leonardo, and the honesty of what the assistant says about him.
 
-## Before going live
+## Known limits of the live site
 
-This is open, and it blocks the launch:
-
-- **HTTPS** on both domains (step 3.7). HSTS in `frontend/public/.htaccess` only takes effect over HTTPS.
+- **No framing protection.** GitHub Pages serves the site over HTTPS but can't send the headers of `frontend/public/.htaccess`, so another site could show it in a frame (ADR-043). They apply again on a host that runs Apache.
 
 ## OWASP Top 10 (web)
 
