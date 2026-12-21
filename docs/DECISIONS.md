@@ -579,3 +579,15 @@ The service runs on Railway's free plan, Leonardo's choice for now. Its settings
 **Alternatives considered:** wiring an email provider first (one more account and key before launch); deleting the agent (it is finished and tested, and shows how a side effect stays behind the visitor's click, ADR-035).
 
 **Trade-offs:** a visitor leaves the site to write to him. Evals run with the setting on, so that the contact cases keep their agent; unit tests cover the off state.
+
+## ADR-043 · The site is published on GitHub Pages until there is a domain
+
+*Accepted · 2026-12-21*
+
+**Decision:** the site lives at <https://leohayequipo.github.io>, served by GitHub Pages from a repository that holds only the built files. `npm run publish:site` builds the current commit with the production addresses and replaces them. The API stays on Railway.
+
+**Why:** Leonardo has no domain yet, and the launch shouldn't wait for one. Pages is free, serves HTTPS and puts the site at the root of an address that carries his GitHub name. The site is static, so moving to Hostinger later means building it with another address.
+
+**Alternatives considered:** Hostinger's temporary address (it reads as unfinished on a CV); a subdomain of ServiME's domain (it ties a personal page to a company's site); serving the page from this repository at `/CV-BOT-IA/` (every path in the build would need that prefix).
+
+**Trade-offs:** Pages can't send the headers of `frontend/public/.htaccess`, so another site could show this one in a frame. The Content-Security-Policy still applies, since it is a tag in the page. There are no accounts and nothing to approve with a click, so the risk is low. Publishing is a manual command.
