@@ -21,6 +21,8 @@ export default defineConfig(({ mode }) => ({
     // Vite serves only this folder by default; the design-token test reads docs/DESIGN.md
     fs: { allow: ['.', '../docs'] },
   },
+  // Two pages: the portfolio at / and the chat-first one at /chat/ (ADR-041)
+  build: { rolldownOptions: { input: ['index.html', 'chat/index.html'] } },
   preview: { port: 4180, strictPort: true },
   test: {
     environment: 'jsdom',

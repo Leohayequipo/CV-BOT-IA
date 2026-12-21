@@ -163,14 +163,15 @@ def build_assistant(settings: Settings, content: Content, usage: TokenSink) -> A
         search,
         build_job_fit_prompt(content.profile, policies),
     )
-    contact = ContactAgent(
-        model(
-            "contact",
-            settings.contact_model,
-            settings.contact_max_tokens,
-            settings.contact_reasoning_effort,
+    agents: dict[Route, Agent] = {"profile": profile, "job_fit": job_fit}
+    # Without it, the profile agent answers contact requests, with his contact details (ADR-042)
+    if settings.contact_messages:
+        agents["contact"] = ContactAgent(
+            model(
+                "contact",
+                settings.contact_model,
+                settings.contact_max_tokens,
+                settings.contact_reasoning_effort,
+            )
         )
-    )
-    return Assistant(
-        guardrail, router, {"profile": profile, "job_fit": job_fit, "contact": contact}
-    )
+    return Assistant(guardrail, router, agents)

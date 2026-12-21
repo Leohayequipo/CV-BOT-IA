@@ -1,6 +1,7 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll } from 'vitest';
+import { DESKTOP, WIDE } from '../lib/useMediaQuery';
 import { server } from './server';
 
 // Vitest runs without globals, so Testing Library can't register its own cleanup
@@ -34,7 +35,7 @@ afterEach(() => setViewport('desktop'));
 window.matchMedia = (query: string): MediaQueryList => ({
   matches:
     (query === '(prefers-color-scheme: dark)' && systemTheme === 'dark') ||
-    (query === '(min-width: 768px)' && viewport === 'desktop'),
+    ([DESKTOP, WIDE].includes(query) && viewport === 'desktop'),
   media: query,
   onchange: null,
   addEventListener: () => undefined,

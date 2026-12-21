@@ -12,11 +12,13 @@ type ComposerProps = {
   limited: boolean;
   onSend: (question: string) => void;
   onStop: () => void;
+  // In a narrow column: the short placeholder, and no note beside the actions
+  compact?: boolean;
 };
 
 /** The question box. Enter sends, Shift+Enter adds a line, and while an answer streams the
  * send button becomes the stop button. */
-export function Composer({ busy, limited, onSend, onStop }: ComposerProps) {
+export function Composer({ busy, limited, onSend, onStop, compact = false }: ComposerProps) {
   const { messages } = useI18n();
   const wide = useIsDesktop();
   const { chat, questions } = messages;
@@ -62,7 +64,11 @@ export function Composer({ busy, limited, onSend, onStop }: ComposerProps) {
           onChange={onChange}
           onKeyDown={onKeyDown}
           placeholder={
-            limited ? chat.limitedPlaceholder : wide ? chat.placeholder : chat.placeholderShort
+            limited
+              ? chat.limitedPlaceholder
+              : wide && !compact
+                ? chat.placeholder
+                : chat.placeholderShort
           }
           className="block min-h-[46px] min-w-0 flex-1 resize-none rounded-[23px] border border-border-strong bg-card px-[18px] py-3 text-body placeholder:text-muted disabled:border-border disabled:bg-subtle disabled:text-muted"
         />
@@ -106,7 +112,7 @@ export function Composer({ busy, limited, onSend, onStop }: ComposerProps) {
             onClick={() => onSend(questions.contact)}
             disabled={busy || limited}
           />
-          <span className="ml-auto text-label text-muted">{chat.onlyCv}</span>
+          {!compact && <span className="ml-auto text-label text-muted">{chat.onlyCv}</span>}
         </div>
       )}
       <p className="mt-2 text-center text-label text-muted">{chat.logged}</p>

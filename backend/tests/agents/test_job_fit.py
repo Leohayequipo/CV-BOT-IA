@@ -101,7 +101,7 @@ async def test_an_offer_gets_a_cited_summary_then_the_report_card_then_a_next_st
         ("missing", "Not in his profile."),
     ]
     assert isinstance(events[-1], DoneEvent)
-    assert events[-1].suggestions == ["Leave him a message"]
+    assert events[-1].suggestions == ["How can I contact him?"]
 
 
 async def test_each_requirement_is_searched_and_the_documents_found_reach_the_assessment() -> None:
@@ -174,7 +174,7 @@ async def test_the_report_follows_the_visitor_language_not_the_interface_one() -
 
     assert "Write in Spanish" in model.requests[1][0][1]["content"]
     assert isinstance(events[-1], DoneEvent)
-    assert events[-1].suggestions == ["Dejarle un mensaje"]
+    assert events[-1].suggestions == ["¿Cómo puedo contactarlo?"]
 
 
 async def test_the_offer_reaches_the_model_only_as_delimited_data() -> None:

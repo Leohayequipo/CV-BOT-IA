@@ -1,4 +1,4 @@
-import { ArrowDown, RotateCcw } from 'lucide-react';
+import { ArrowDown, RotateCcw, X } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AssistantAvatar } from '../../components/ui/Avatar';
 import { useI18n } from '../../i18n/useI18n';
@@ -23,7 +23,16 @@ type ChatPanelProps = {
   onStop: () => void;
   onReset: () => void;
   onSendContact: ContactHandlers['onConfirm'];
+  // How the panel fits where it's placed; by default, the main page's centre column
+  className?: string;
+  // Set in a column too narrow for the question box's full copy
+  compact?: boolean;
+  // Given when the panel opens over the page, which needs a way back
+  onClose?: () => void;
 };
+
+const CENTRE_COLUMN =
+  'flex-1 md:h-[700px] md:flex-[999_1_480px] md:rounded-card md:border md:border-border';
 
 /** Slides to the end in 320 ms (DESIGN.md); under reduced motion it jumps there. */
 function scrollToEnd(element: HTMLElement) {
@@ -36,6 +45,7 @@ export function ChatPanel(props: ChatPanelProps) {
   const { messages } = useI18n();
   const desktop = useIsDesktop();
   const { conversation, busy, limited, onAsk, onRetry, onStop, onReset, onSendContact } = props;
+  const { className = CENTRE_COLUMN, compact = false, onClose } = props;
   // A chip or the retry button goes away once used: the keyboard moves to the question box
   const askFromChip = (question: string) => {
     onAsk(question);
@@ -106,10 +116,10 @@ export function ChatPanel(props: ChatPanelProps) {
     <section
       id="chat"
       aria-label={chat.label}
-      className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-card md:h-[700px] md:flex-[999_1_480px] md:rounded-card md:border md:border-border"
+      className={`flex min-h-0 min-w-0 flex-col overflow-hidden bg-card ${className}`}
     >
-      {desktop && (
-        <div className="hidden items-center gap-3 border-b border-border px-4 py-3 md:flex">
+      {(desktop || onClose) && (
+        <div className="flex items-center gap-3 border-b border-border px-4 py-3">
           <AssistantAvatar size="header" />
           <div className="min-w-0 flex-1">
             <h2 className="text-heading font-semibold">{chat.assistant}</h2>
@@ -124,6 +134,17 @@ export function ChatPanel(props: ChatPanelProps) {
           >
             <RotateCcw size={20} aria-hidden="true" />
           </button>
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label={messages.portfolio.closeChat}
+              title={messages.portfolio.closeChat}
+              className="flex size-10 items-center justify-center rounded-full text-muted hover:bg-subtle"
+            >
+              <X size={20} aria-hidden="true" />
+            </button>
+          )}
         </div>
       )}
       <div className="relative min-h-0 flex-1">
@@ -168,7 +189,7 @@ export function ChatPanel(props: ChatPanelProps) {
       <Announcement latest={latest} />
       {!desktop && <SuggestedQuestions questions={suggestions} onAsk={askFromChip} layout="row" />}
       {limited && <LimitNotice />}
-      <Composer busy={busy} limited={limited} onSend={onAsk} onStop={onStop} />
+      <Composer busy={busy} limited={limited} onSend={onAsk} onStop={onStop} compact={compact} />
     </section>
   );
 }

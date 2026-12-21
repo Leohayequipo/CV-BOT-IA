@@ -6,9 +6,8 @@ What the system holds: no accounts, no visitor data at rest, and no secret a vis
 
 ## Before going live
 
-These are open, and each one blocks the launch:
+This is open, and it blocks the launch:
 
-- **The contact flow sends nothing yet.** `POST /contact` accepts a confirmed message without emailing it, until the provider of step 0.5 exists (ADR-035). The site would tell a recruiter their message was sent.
 - **HTTPS** on both domains (step 3.7). HSTS in `frontend/public/.htaccess` only takes effect over HTTPS.
 
 ## OWASP Top 10 (web)

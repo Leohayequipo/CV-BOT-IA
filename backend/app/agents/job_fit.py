@@ -53,8 +53,8 @@ ASK_FOR_OFFER: dict[Locale, str] = {
 }
 # After a report, the natural next step is to write to him
 NEXT_STEP: dict[Locale, list[str]] = {
-    "en": ["Leave him a message"],
-    "es": ["Dejarle un mensaje"],
+    "en": ["How can I contact him?"],
+    "es": ["¿Cómo puedo contactarlo?"],
 }
 _LANGUAGE_NAMES: dict[Locale, str] = {"en": "English", "es": "Spanish (Rioplatense, voseo)"}
 

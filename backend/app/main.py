@@ -41,7 +41,9 @@ def create_app(settings: Settings) -> FastAPI:
     register_error_handlers(app)
     app.include_router(health.router)
     app.include_router(chat.router)
-    app.include_router(contact.router)
+    # Mock mode is all scripted, so its sample message can be "sent" too
+    if settings.contact_messages or settings.chat_mode == "mock":
+        app.include_router(contact.router)
     return app
 
 

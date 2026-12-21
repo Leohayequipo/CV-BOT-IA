@@ -48,7 +48,7 @@ export function ContactCard({ onAsk }: { onAsk: (question: string) => void }) {
         className={`${outlined} border-transparent text-muted hover:bg-subtle`}
       >
         <Mail size={18} aria-hidden="true" />
-        {messages.profile.leaveMessage}
+        {messages.profile.otherWays}
       </button>
     </Card>
   );

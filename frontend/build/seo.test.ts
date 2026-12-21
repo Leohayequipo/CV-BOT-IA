@@ -28,6 +28,15 @@ describe('headTags', () => {
     );
   });
 
+  it('gives the chat page its own address', () => {
+    const head = parse(headTags(profile, 'https://example.com', '/chat/'));
+
+    expect(content(head, 'meta[property="og:url"]')).toBe('https://example.com/chat/');
+    expect(head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
+      'https://example.com/chat/',
+    );
+  });
+
   it('leaves out the absolute links until the site has an address', () => {
     const head = parse(headTags(profile, undefined));
 

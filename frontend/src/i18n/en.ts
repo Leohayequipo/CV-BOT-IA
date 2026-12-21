@@ -33,7 +33,7 @@ export const en = {
     whatsapp: 'WhatsApp',
     linkedin: 'LinkedIn',
     github: 'GitHub',
-    leaveMessage: 'Leave him a message',
+    otherWays: 'Other ways to reach him',
     workMode: 'Work mode',
     // How the profile's values read in a sentence (content/profile.yaml)
     citizenship: (location: string, citizenship: string) =>
@@ -127,6 +127,18 @@ export const en = {
     openSource: 'Open-source project',
     seeHowItsBuilt: "See how it's built",
   },
+  // The portfolio page (ADR-041)
+  portfolio: {
+    education: 'Education',
+    languages: 'Languages',
+    freelance: 'Freelance',
+    formerly: (name: string) => `Formerly ${name}`,
+    openChat: 'Ask his AI assistant',
+    closeChat: 'Close chat',
+    askAbout: 'Ask about this',
+    askCompany: (name: string) => `What did he do at ${name}?`,
+    askProject: (name: string) => `Tell me about his project: ${name}`,
+  },
   // What the shortcuts ask the assistant
   questions: {
     ai: 'What AI experience does he have?',
@@ -136,7 +148,7 @@ export const en = {
     experience: 'Show me his experience',
     projects: 'See his projects',
     skills: "What's his stack?",
-    contact: "I'd like to leave him a message",
+    contact: 'How can I contact him?',
     offer: 'Analyse a job offer',
     correct: "I'd like to change something in the message",
   },

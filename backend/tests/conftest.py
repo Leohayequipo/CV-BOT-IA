@@ -31,7 +31,9 @@ def content(content_dir: Path) -> Content:
 @pytest.fixture
 def settings(content_dir: Path) -> Settings:
     # Ignore any developer .env, so tests see the same settings everywhere
-    return Settings(git_sha="abc1234", content_dir=content_dir, _env_file=None)
+    return Settings(
+        git_sha="abc1234", content_dir=content_dir, contact_messages=True, _env_file=None
+    )
 
 
 @pytest.fixture

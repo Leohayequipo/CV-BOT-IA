@@ -46,6 +46,9 @@ class Settings(BaseSettings):
     # How visitors reach him. They come from the deployment, never from the repo (ADR-016, ADR-027)
     contact_email: str | None = None
     contact_phone: str | None = None
+    # Whether the chat takes messages for him. Off until something delivers them: a visitor must
+    # never read "message sent" about one that reached nobody (ADR-042).
+    contact_messages: bool = False
     # Secrets: SecretStr keeps them out of logs and reprs
     openai_api_key: SecretStr | None = None
     database_url: SecretStr | None = None

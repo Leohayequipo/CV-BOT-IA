@@ -69,7 +69,8 @@ System fonts only, so nothing is downloaded: `-apple-system, system-ui, "Segoe U
 
 | Size | Weight | Line height | Use |
 |---|---|---|---|
-| 20 px | 600 | 1.25 | Name on the profile card |
+| 28 px | 600 | 1.2 | Name on the [portfolio page](#portfolio-page) |
+| 20 px | 600 | 1.25 | Name on the profile card; section titles on the portfolio page |
 | 18 px | 600 | 1.3 | Column titles ("Para empezar") |
 | 16 px | 600 | 1.3 | Section titles and the chat header |
 | 15 px | 600 | 1.35 | Titles inside an answer (cards) |
@@ -101,7 +102,8 @@ Three weights: 400 for reading, 600 for titles and buttons, and 700 only for the
 | WhatsApp | `message-circle` |
 | Download CV | `download` |
 | External link | `external-link` |
-| AI | `sparkles` |
+| AI, ask the assistant about something | `sparkles` |
+| Close the chat | `x` |
 | EU citizenship | `shield-check` |
 | Work in the EU | `globe` |
 | Leadership | `users` |
@@ -163,7 +165,7 @@ A full-width top bar, then three columns centred in a 1160 px container with 24 
 - **Top bar** (`--card`, bottom border): the "LM" monogram (34 px), Leonardo's name with "CV conversacional" under it, the section links (Chat, Experiencia, Proyectos, Skills, Contacto) as 76 × 56 px icon-and-label items, the language switch, the theme toggle and a "Descargar CV" button.
 - **Left, profile** (`flex: 1 1 260px`):
   - the profile card: cover, photo, name, headline, a one-line focus, location and an "EU citizen, no visa needed" badge, and "Trabaja hoy en" with his current roles;
-  - a contact card (WhatsApp, LinkedIn, GitHub and "Dejarle un mensaje");
+  - a contact card (WhatsApp, LinkedIn, GitHub and "Otras formas de contactarlo", which asks the assistant);
   - a "Modalidad" card with work mode and languages.
 - **Centre, chat** (`flex: 999 1 480px`, 700 px high): the chat panel described under [Components](#chat-panel).
 - **Right, shortcuts** (`flex: 1 1 280px`):
@@ -177,6 +179,17 @@ The profile collapses into a header, so the chat gets the whole screen. The phon
 - **Header** (`--card`): 40 px photo, name, headline, then the theme toggle and "Descargar CV" as 44 px icon buttons.
 - **Pill row**, scrolling sideways: the "Ciudadano UE" badge, then WhatsApp, LinkedIn and GitHub.
 - **Chat**: the messages fill the screen. Suggested questions move to a row that scrolls sideways just above the question box, and the question box sits at the bottom.
+
+### Portfolio page
+
+*The main page since 2026-12-21 (ADR-041). It has no mockup: Leonardo chose it on the built page.*
+
+`/` shows the whole CV as a page, with the same colours, cards and chat as the chat-first design above, which lives at `/chat/`. A 56 px bar stays at the top with his name, links to the sections, the language switch and the theme toggle.
+
+- **From 1024 px:** the CV in the flexible column and the chat in a 400 px one, which stays in view while the CV scrolls.
+- **Below 1024 px:** the CV alone, with "Preguntale a su asistente de IA" (primary, 44 px high) fixed at the bottom. The chat opens over the whole screen and closes with `x` or Escape. Below 768 px the section links are hidden.
+- **Sections:** introduction (cover, 112 px photo, name, summary, links), experience, projects, skills, education and languages, and contact. ServiME comes first among the projects, in its own colours.
+- **"Preguntar sobre esto"** (`sparkles`, teal outlined, 36 px high) on every company and project sends a question about it to the assistant.
 
 ## Components
 
@@ -359,7 +372,7 @@ The graph follows the `node` events of the API (step 4.2), so it shows the real 
 Clear, short and honest; English first, Spanish second. The Spanish copy uses voseo (ADR-018).
 
 1. **The assistant speaks about Leonardo in the third person:** "Leonardo led a team of 8 developers", never "I led…" (ADR-011).
-2. **Every button says what it does, with a verb:** "Download CV", "Analyse a job offer", "Leave him a message".
+2. **Every button says what it does, with a verb:** "Download CV", "Analyse a job offer", "Ask his AI assistant".
 3. **Short, concrete sentences:** no exclamation marks, no emojis, no sales adjectives such as "passionate" or "expert".
 4. **Honest about what it doesn't know:** if a fact isn't in his CV, it says so and offers to ask Leonardo.
 5. **Errors say what happened and what to do:** one sentence for the problem and one for the way out, with no technical codes.
