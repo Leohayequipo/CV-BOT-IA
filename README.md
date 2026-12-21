@@ -59,7 +59,7 @@ Each one is argued, with the alternatives, in [DECISIONS.md](docs/DECISIONS.md):
 
 | What | Result |
 |---|---|
-| Full eval run ([RESULTS.md](evals/RESULTS.md), 2026-11-15) | 33 of 41 cases pass every check; fact recall 95 %, faithfulness 98 %, policy compliance 96 %. This run predates the job-fit and contact agents; the full run over the 52 cases waits for the database to be back |
+| Full eval run ([RESULTS.md](evals/RESULTS.md), 2026-12-21) | 40 of 52 cases pass every check; fact recall 92 %, faithfulness 96 %, policy compliance 97 %, routing 100 %. Most failures leave out one fact of a long list; the score moves a little between runs |
 | Routing check ([ROUTING.md](evals/ROUTING.md), 2026-12-04) | 52 of 52 messages reach the expected agent |
 | Tests | Backend unit, API and graph tests with fake models; frontend unit and integration tests; Playwright end-to-end and visual regression in CI |
 | Lighthouse | 100 in all four categories, on mobile and desktop (step 4.12) |
