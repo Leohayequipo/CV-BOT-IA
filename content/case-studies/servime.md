@@ -3,7 +3,7 @@ id: servime
 title: ServiME
 related: [servime]
 period: "2026-08"
-role: Lead developer
+role: Co-founder & CTO
 stack: [Laravel, PHP, MySQL, Blade, Tailwind CSS, Alpine.js, OpenAI, Gemini]
 lang: en
 ---
@@ -20,7 +20,7 @@ Restaurant menus are usually PDFs: heavy and hard to read on a phone. Customers 
 
 ## Leonardo's role
 
-Leonardo is the lead developer of ServiME. He designed and built the whole platform: the Laravel backend, the Blade and Tailwind CSS frontend, the database, the integration with the AI providers and the automated deploy. He also made the choices about AI costs, security and plans described below.
+Leonardo is the co-founder and CTO of ServiME. He designed and built the whole platform: the Laravel backend, the Blade and Tailwind CSS frontend, the database, the integration with the AI providers and the automated deploy. He also made the choices about AI costs, security and plans described below.
 
 ## Architecture
 

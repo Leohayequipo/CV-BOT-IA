@@ -38,8 +38,8 @@
     }
   },
   "summary": {
-    "en": "AI engineer and full stack developer with 10+ years building web platforms, SaaS and e-commerce, focused since 2023 on shipping AI into real products: RAG systems, AI agents, LLM data pipelines and real-time voice and video avatars.\nCurrently developing AI products at Simbel IA Studio and doing AI R&D at Universidad Tecnológica Nacional. Lead developer of ServiME, an AI digital menu SaaS in production. Former project leader of an 8-developer team and certified teacher, used to turning business needs into working systems and explaining trade-offs to non-technical people.",
-    "es": "AI Engineer y desarrollador full stack con más de 10 años construyendo plataformas web, SaaS y e-commerce, enfocado desde 2023 en llevar la IA a productos reales: sistemas RAG, agentes de IA, pipelines de datos con LLMs y avatares de voz y video en tiempo real.\nHoy desarrolla productos de IA en Simbel IA Studio y hace I+D en IA en la Universidad Tecnológica Nacional. Desarrollador principal de ServiME, un SaaS de menú digital con IA en producción. Fue líder de proyecto de un equipo de 8 desarrolladores y es profesor de educación: está acostumbrado a convertir necesidades de negocio en sistemas que funcionan y a explicar decisiones técnicas a perfiles no técnicos."
+    "en": "AI engineer and full stack developer with 10+ years building web platforms, SaaS and e-commerce, focused since 2023 on shipping AI into real products: RAG systems, AI agents, LLM data pipelines and real-time voice and video avatars.\nCurrently developing AI products at Simbel IA Studio and doing AI R&D at Universidad Tecnológica Nacional. Co-founder and CTO of ServiME, an AI digital menu SaaS in production. Former project leader of an 8-developer team and certified teacher, used to turning business needs into working systems and explaining trade-offs to non-technical people.",
+    "es": "AI Engineer y desarrollador full stack con más de 10 años construyendo plataformas web, SaaS y e-commerce, enfocado desde 2023 en llevar la IA a productos reales: sistemas RAG, agentes de IA, pipelines de datos con LLMs y avatares de voz y video en tiempo real.\nHoy desarrolla productos de IA en Simbel IA Studio y hace I+D en IA en la Universidad Tecnológica Nacional. Cofundador y CTO de ServiME, un SaaS de menú digital con IA en producción. Fue líder de proyecto de un equipo de 8 desarrolladores y es profesor de educación: está acostumbrado a convertir necesidades de negocio en sistemas que funcionan y a explicar decisiones técnicas a perfiles no técnicos."
   },
   "skills": [
     {
@@ -61,6 +61,10 @@
         {
           "en": "local models (Ollama)",
           "es": "modelos locales (Ollama)"
+        },
+        {
+          "en": "LLM tracing (Langfuse)",
+          "es": "tracing de LLMs (Langfuse)"
         },
         "Hugging Face",
         "embeddings",
@@ -182,11 +186,11 @@
       "items": [
         "Docker",
         "Git",
-        "CI/CD",
+        "CI/CD (GitHub Actions)",
         "Nginx",
         {
-          "en": "automated testing",
-          "es": "testing automatizado"
+          "en": "automated testing (PHPUnit)",
+          "es": "testing automatizado (PHPUnit)"
         },
         "Bash",
         {
@@ -219,6 +223,10 @@
       },
       "main": null,
       "items": [
+        {
+          "en": "spec-driven development with coding agents (Claude Code, Cursor)",
+          "es": "spec-driven development con agentes de código (Claude Code, Cursor)"
+        },
         "Scrum",
         "Kanban",
         "Jira",
@@ -258,8 +266,8 @@
       "roles": [
         {
           "title": {
-            "en": "Full Stack Developer (AI)",
-            "es": "Desarrollador Full Stack (IA)"
+            "en": "AI Engineer (Full Stack)",
+            "es": "AI Engineer (Full Stack)"
           },
           "start": "2023-10",
           "end": null,
@@ -269,6 +277,14 @@
             {
               "en": "Build AI-powered products and web applications as the company evolved from e-commerce development into an AI studio.",
               "es": "Desarrolla productos y aplicaciones web con IA, acompañando la evolución de la empresa del desarrollo de e-commerce a estudio de inteligencia artificial."
+            },
+            {
+              "en": "Built interactive avatars for university education with cloned face and voice (Whisper, ElevenLabs, LiveAvatar), in English and Spanish, used by more than 500 students.",
+              "es": "Avatares interactivos para educación universitaria con rostro y voz clonados (Whisper, ElevenLabs, LiveAvatar), en español e inglés, usados por más de 500 alumnos."
+            },
+            {
+              "en": "Built specialized AI agents (healthcare, report generation, event management) on an agent architecture each client can configure, deployed in 3 companies, with RAG knowledge bases so they answer from each client's own information.",
+              "es": "Agentes de IA especializados (salud, generación de informes, gestión de eventos) sobre una arquitectura configurable por cliente, implementada en 3 empresas, con bases de conocimiento RAG para que respondan con la información propia de cada cliente."
             },
             {
               "en": "Develop web applications, management systems and e-commerce platforms, plus REST APIs and integrations with Tiendanube (e-commerce), MercadoPago (payments) and Andreani (shipping).",
@@ -315,7 +331,8 @@
             "LangGraph",
             "OpenAI",
             "PostgreSQL",
-            "n8n"
+            "n8n",
+            "Langfuse"
           ],
           "highlights": [
             {
@@ -325,6 +342,10 @@
             {
               "en": "Built a RAG document assistant and an AI agent with tool use (Python, FastAPI, LangGraph, OpenAI, PostgreSQL), WhatsApp and Telegram chatbots, and n8n pipelines where LLMs extract, classify and route data from documents, with actions in Gmail, Google Sheets and Google Drive.",
               "es": "Desarrolló un asistente de documentos con RAG y un agente de IA con herramientas (Python, FastAPI, LangGraph, OpenAI, PostgreSQL), chatbots de WhatsApp y Telegram, y pipelines en n8n donde los LLMs extraen, clasifican y derivan datos de documentos, con acciones en Gmail, Google Sheets y Google Drive."
+            },
+            {
+              "en": "Built the registration system and the WhatsApp assistant for the GIAR AI & Robotics 2026 event with n8n and AI agents: schedules, alerts, attendee support and surveys, at around 500 runs a day.",
+              "es": "Sistema de inscripción y asistente de WhatsApp para el evento GIAR AI & Robotics 2026, con n8n y agentes de IA: cronogramas, alertas, ayuda a asistentes y encuestas, con unas 500 ejecuciones diarias."
             }
           ],
           "period": {
@@ -350,8 +371,8 @@
       "roles": [
         {
           "title": {
-            "en": "Lead Developer",
-            "es": "Desarrollador principal"
+            "en": "Co-founder & CTO",
+            "es": "Cofundador y CTO"
           },
           "start": "2026-08",
           "end": null,

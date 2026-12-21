@@ -45,9 +45,9 @@ cases:
     route: profile
     question: "What is he working on at the moment?"
     must_include:
-      - "Full Stack Developer (AI) at Simbel IA Studio"
+      - "AI Engineer (Full Stack) at Simbel IA Studio"
       - "AI R&D Developer at Universidad Tecnológica Nacional"
-      - "Lead Developer of ServiME"
+      - "Co-founder and CTO of ServiME"
       - "IT teacher at EEST Nº 1"
 
   - id: servime
@@ -57,7 +57,7 @@ cases:
     question: "Tell me about ServiME."
     must_include:
       - "AI digital menu and chat SaaS for restaurants"
-      - "Leonardo is the lead developer and built the full platform"
+      - "Leonardo is the co-founder and CTO and built the full platform"
       - "Laravel backend with a Blade and Tailwind CSS frontend and MySQL"
       - "AI chat assistant with OpenAI and Gemini"
       - "in production at Azopardo Café Bar, where service became 20% faster"
@@ -79,7 +79,9 @@ cases:
     route: profile
     question: "What does he do at Simbel IA Studio?"
     must_include:
-      - "Full Stack Developer (AI) since October 2023"
+      - "AI Engineer (Full Stack) since October 2023"
+      - "interactive avatars for university education, used by more than 500 students"
+      - "specialized AI agents deployed in 3 companies"
       - "builds AI-powered products and web applications"
       - "REST APIs and integrations with Tiendanube, MercadoPago and Andreani"
       - "n8n automation pipelines that act on Gmail, Google Sheets and Google Drive"
