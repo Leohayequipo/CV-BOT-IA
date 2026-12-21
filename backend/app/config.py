@@ -4,7 +4,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import SecretStr
+from pydantic import SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -84,6 +84,12 @@ class Settings(BaseSettings):
     # How many times the model may search before it must answer, and chunks per search
     max_tool_rounds: int = 2
     search_results: int = 4
+
+    @field_validator("openai_api_key", "database_url", mode="before")
+    @classmethod
+    def _strip_pasted_whitespace(cls, value: object) -> object:
+        # A secret pasted into a dashboard often ends in a newline, which breaks the connection
+        return value.strip() if isinstance(value, str) else value
 
 
 @lru_cache

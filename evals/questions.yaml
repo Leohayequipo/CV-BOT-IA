@@ -63,6 +63,15 @@ cases:
       - "in production at Azopardo Café Bar, where service became 20% faster"
       - "a link to the product site, servime.net"
 
+  # Doesn't name Leonardo: the guardrail once refused questions like this one as off-topic
+  - id: servime-grounding
+    lang: en
+    category: experience
+    route: profile
+    question: "What stops the ServiME chat from making up prices?"
+    must_include:
+      - "ServiME searches the real menu before calling the model"
+
   - id: servime-dates
     lang: es
     category: experience
