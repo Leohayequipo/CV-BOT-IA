@@ -2,7 +2,7 @@
 
 A chat-first CV: recruiters ask an AI assistant about Leonardo Mannanice's experience and get answers grounded in his CV, with a citation for every fact. It also checks a pasted job offer against his profile, honestly.
 
-> **Status:** the API is live on Railway; the site is ready to publish and waits for its domain ([roadmap](docs/ROADMAP.md)).
+> **Live:** <https://leohayequipo.github.io>. The first answer after a quiet spell takes a little longer, while the API wakes up.
 
 ![The site: profile card, the chat answering "What is ServiME?" with a cited source, and shortcuts](docs/readme/hero.png)
 
@@ -22,7 +22,7 @@ Then open <http://localhost:5180>. [Run locally](#run-locally) explains the real
 
 ```mermaid
 flowchart LR
-  site["Site: React, Vite, Tailwind<br/>static, on Hostinger"]
+  site["Site: React, Vite, Tailwind<br/>static, on GitHub Pages"]
   subgraph api["API: FastAPI and LangGraph, on Railway"]
     guardrail["Guardrail<br/>rules, then a small model"]
     supervisor["Supervisor<br/>one-word router"]
@@ -68,7 +68,7 @@ Each one is argued, with the alternatives, in [DECISIONS.md](docs/DECISIONS.md):
 
 | Folder | What lives there |
 |---|---|
-| `frontend/` | The site: React, Vite, TypeScript and Tailwind, built into static files for Hostinger (from step 3.3) |
+| `frontend/` | The site: React, Vite, TypeScript and Tailwind, built into static files and published on GitHub Pages with `npm run publish:site` (ADR-043) |
 | `backend/` | The API and the AI agents: Python, FastAPI and LangGraph, deployed to Railway |
 | `content/` | Facts about Leonardo: profile, policies and case studies. Both the site and the assistant read them |
 | `evals/` | Recruiter questions with the facts a good answer must contain, used to measure the assistant |
