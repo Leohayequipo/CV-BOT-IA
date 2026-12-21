@@ -14,7 +14,7 @@ type Profile = typeof profile;
 const OG_IMAGE = { path: '/og-image.png', width: 1200, height: 630 };
 
 /** The tags for <head>. Without the site's address, the links that must be absolute are left out. */
-export function headTags(data: Profile, siteUrl?: string): string {
+export function headTags(data: Profile, siteUrl?: string, path = '/'): string {
   const site = siteUrl?.trim().replace(/\/$/, '') || null;
   const { name, headline, links } = data.basics;
   const title = `${name} · ${headline.en}`;
@@ -36,11 +36,11 @@ export function headTags(data: Profile, siteUrl?: string): string {
   const tags = [
     `<title>${escape(title)}</title>`,
     meta('name', 'description', description),
-    site && `<link rel="canonical" href="${escape(`${site}/`)}" />`,
+    site && `<link rel="canonical" href="${escape(`${site}${path}`)}" />`,
     meta('property', 'og:type', 'profile'),
     meta('property', 'og:title', title),
     meta('property', 'og:description', description),
-    site && meta('property', 'og:url', `${site}/`),
+    site && meta('property', 'og:url', `${site}${path}`),
     meta('property', 'og:image', image),
     meta('property', 'og:image:width', String(OG_IMAGE.width)),
     meta('property', 'og:image:height', String(OG_IMAGE.height)),
@@ -59,12 +59,13 @@ export function headTags(data: Profile, siteUrl?: string): string {
   return tags.filter(Boolean).join('\n    ');
 }
 
-/** Replaces the <!-- seo --> marker in index.html with the tags. */
+/** Replaces the <!-- seo --> marker in each page with the tags. */
 export function seo(siteUrl?: string): Plugin {
   return {
     name: 'cv-seo',
-    transformIndexHtml(html) {
-      return html.replace('<!-- seo -->', headTags(profile, siteUrl));
+    transformIndexHtml(html, { path }) {
+      const address = path.replace(/index\.html$/, '');
+      return html.replace('<!-- seo -->', headTags(profile, siteUrl, address));
     },
   };
 }

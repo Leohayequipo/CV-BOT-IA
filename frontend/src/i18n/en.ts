@@ -127,6 +127,18 @@ export const en = {
     openSource: 'Open-source project',
     seeHowItsBuilt: "See how it's built",
   },
+  // The portfolio page (ADR-041)
+  portfolio: {
+    education: 'Education',
+    languages: 'Languages',
+    freelance: 'Freelance',
+    formerly: (name: string) => `Formerly ${name}`,
+    openChat: 'Ask his AI assistant',
+    closeChat: 'Close chat',
+    askAbout: 'Ask about this',
+    askCompany: (name: string) => `What did he do at ${name}?`,
+    askProject: (name: string) => `Tell me about his project: ${name}`,
+  },
   // What the shortcuts ask the assistant
   questions: {
     ai: 'What AI experience does he have?',

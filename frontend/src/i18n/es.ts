@@ -126,6 +126,17 @@ export const es: Messages = {
     openSource: 'Proyecto de código abierto',
     seeHowItsBuilt: 'Ver cómo está hecho',
   },
+  portfolio: {
+    education: 'Formación',
+    languages: 'Idiomas',
+    freelance: 'Freelance',
+    formerly: (name) => `Antes ${name}`,
+    openChat: 'Preguntale a su asistente de IA',
+    closeChat: 'Cerrar chat',
+    askAbout: 'Preguntar sobre esto',
+    askCompany: (name) => `¿Qué hizo en ${name}?`,
+    askProject: (name) => `Contame sobre su proyecto: ${name}`,
+  },
   // What the shortcuts ask the assistant
   questions: {
     ai: '¿Qué experiencia tiene con IA?',

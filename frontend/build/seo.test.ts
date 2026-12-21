@@ -28,6 +28,15 @@ describe('headTags', () => {
     );
   });
 
+  it('gives the portfolio page its own address', () => {
+    const head = parse(headTags(profile, 'https://example.com', '/portfolio/'));
+
+    expect(content(head, 'meta[property="og:url"]')).toBe('https://example.com/portfolio/');
+    expect(head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
+      'https://example.com/portfolio/',
+    );
+  });
+
   it('leaves out the absolute links until the site has an address', () => {
     const head = parse(headTags(profile, undefined));
 

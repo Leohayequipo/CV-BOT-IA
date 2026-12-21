@@ -22,3 +22,10 @@ export const DESKTOP = '(min-width: 768px)';
 export function useIsDesktop(): boolean {
   return useMediaQuery(DESKTOP);
 }
+
+// Tailwind's lg breakpoint, where the portfolio page has room for the chat next to the CV
+export const WIDE = '(min-width: 1024px)';
+
+export function useIsWide(): boolean {
+  return useMediaQuery(WIDE);
+}

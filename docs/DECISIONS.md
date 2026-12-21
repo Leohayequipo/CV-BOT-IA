@@ -555,3 +555,15 @@ The service runs on Railway's free plan, Leonardo's choice for now. Its settings
 **Alternatives considered:** Railway's configuration files (`railway.json` is retired on 2027-01-01 and new services can't use it; its replacement needs an npm package and a manual apply, too much for one service with six settings); the Hobby plan, at USD 5 a month (no sleeping, and a custom domain for the API); Railpack, Railway's automatic builder (no file to maintain, but it builds from one directory and only runs on Railway); a copy of `content/` inside `backend/` (two copies of the facts to keep in step); Google Cloud Run, which can cost nothing at this load (it stops idle instances, so the limits would have to move to a shared store first).
 
 **Trade-offs:** on the free plan the API sleeps after 5 to 10 idle minutes, so the first visitor waits for it to start, and the counters in memory start again from zero each time. What caps the cost for good is OpenAI's prepaid credit, with automatic recharge off. The free plan gives a container no custom domain, so the site calls Railway's own address. The base image and uv versions are pinned in the Dockerfile and updated by hand. Building the image makes the backend job of CI a little longer.
+
+## ADR-041 · A portfolio page next to the chat-first one
+
+*Proposed · 2026-12-18*
+
+**Decision:** the site gets a second static page, `/portfolio/`, with the whole CV in sections (experience, projects, skills, education, contact) and the assistant beside it. The chat-first page stays at `/`, unchanged. Both read the same profile, use the same design tokens and share the chat's code, so a fact or a fix reaches both. Leonardo will decide which one visitors see first, and the other may go.
+
+**Why:** ADR-001 accepted that some recruiters won't type. This page gives them the full CV to scan, without asking. ADR-001 also rejected a chat widget in a corner, because the chat becomes an afterthought. Here it takes a column that stays in view, and every company and project has a button that asks about it. Two pages in one build make the comparison concrete and leave the approved design untouched until there is a decision.
+
+**Alternatives considered:** replacing the main page (it would throw away the approved design and its visual tests before knowing which works better); a separate app (two copies of the chat to maintain); a router (a dependency for two pages that don't share state); rendering the HTML at build time, so the CV shows without JavaScript (worth adding if this page becomes the main one: search engines would read the CV directly).
+
+**Trade-offs:** two pages to keep working while the decision is open. The text is drawn by JavaScript, as on the main page, so only the title, the description and the structured data are in the HTML. It has unit and end-to-end tests but no visual baselines yet, since its design isn't approved.
