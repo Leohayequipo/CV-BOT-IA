@@ -558,12 +558,24 @@ The service runs on Railway's free plan, Leonardo's choice for now. Its settings
 
 ## ADR-041 · A portfolio page next to the chat-first one
 
-*Proposed · 2026-12-18*
+*Accepted · 2026-12-21*
 
-**Decision:** the site gets a second static page, `/portfolio/`, with the whole CV in sections (experience, projects, skills, education, contact) and the assistant beside it. The chat-first page stays at `/`, unchanged. Both read the same profile, use the same design tokens and share the chat's code, so a fact or a fix reaches both. Leonardo will decide which one visitors see first, and the other may go.
+**Decision:** the main page, `/`, shows the whole CV in sections (experience, projects, skills, education, contact) with the assistant beside it. The chat-first page moves to `/chat/`, with its design unchanged. Both read the same profile, use the same design tokens and share the chat's code, so a fact or a fix reaches both. It was built as a proposal at `/portfolio/` on 2026-12-18; Leonardo chose it as the main page on 2026-12-21.
 
-**Why:** ADR-001 accepted that some recruiters won't type. This page gives them the full CV to scan, without asking. ADR-001 also rejected a chat widget in a corner, because the chat becomes an afterthought. Here it takes a column that stays in view, and every company and project has a button that asks about it. Two pages in one build make the comparison concrete and leave the approved design untouched until there is a decision.
+**Why:** ADR-001 accepted that some recruiters won't type. This page gives them the full CV to scan, without asking. ADR-001 also rejected a chat widget in a corner, because the chat becomes an afterthought. Here it takes a column that stays in view, and every company and project has a button that asks about it. Two pages in one build made the comparison concrete before the decision.
 
-**Alternatives considered:** replacing the main page (it would throw away the approved design and its visual tests before knowing which works better); a separate app (two copies of the chat to maintain); a router (a dependency for two pages that don't share state); rendering the HTML at build time, so the CV shows without JavaScript (worth adding if this page becomes the main one: search engines would read the CV directly).
+**Alternatives considered:** dropping the chat-first page (its code is shared, so keeping it costs little); a separate app (two copies of the chat to maintain); a router (a dependency for two pages that don't share state); rendering the HTML at build time, so the CV shows without JavaScript (worth adding after launch: search engines would read the CV directly).
 
-**Trade-offs:** two pages to keep working while the decision is open. The text is drawn by JavaScript, as on the main page, so only the title, the description and the structured data are in the HTML. It has unit and end-to-end tests but no visual baselines yet, since its design isn't approved.
+**Trade-offs:** two pages to keep working. The text is drawn by JavaScript, as on the main page, so only the title, the description and the structured data are in the HTML.
+
+## ADR-042 · No messages through the chat until something delivers them
+
+*Accepted · 2026-12-21*
+
+**Decision:** the site goes live without taking messages. `CONTACT_MESSAGES` is off by default: the contact agent stays out of the graph, `POST /contact` isn't served, and a visitor who wants to leave a message gets Leonardo's email address and LinkedIn from the profile agent. The policies, prompts and suggestions offer those details instead of a message. The contact agent, its card and its evals stay, ready for an email provider (step 0.5).
+
+**Why:** `POST /contact` accepts a message and sends nothing (ADR-022), so the site would have told a recruiter their message was sent when nobody received it. An email address reaches him today, with no provider to set up.
+
+**Alternatives considered:** wiring an email provider first (one more account and key before launch); deleting the agent (it is finished and tested, and shows how a side effect stays behind the visitor's click, ADR-035).
+
+**Trade-offs:** a visitor leaves the site to write to him. Evals run with the setting on, so that the contact cases keep their agent; unit tests cover the off state.

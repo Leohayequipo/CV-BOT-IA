@@ -105,4 +105,4 @@ async def test_a_job_offer_streams_the_summary_its_citations_and_the_report_card
     card = events[-2][1]
     assert card["type"] == "job_fit"
     assert card["data"]["requirements"][0]["evidence"] == "Listed [1]."
-    assert events[-1][1] == {"suggestions": ["Leave him a message"]}
+    assert events[-1][1] == {"suggestions": ["How can I contact him?"]}

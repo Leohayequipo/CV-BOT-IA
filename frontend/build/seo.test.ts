@@ -28,12 +28,12 @@ describe('headTags', () => {
     );
   });
 
-  it('gives the portfolio page its own address', () => {
-    const head = parse(headTags(profile, 'https://example.com', '/portfolio/'));
+  it('gives the chat page its own address', () => {
+    const head = parse(headTags(profile, 'https://example.com', '/chat/'));
 
-    expect(content(head, 'meta[property="og:url"]')).toBe('https://example.com/portfolio/');
+    expect(content(head, 'meta[property="og:url"]')).toBe('https://example.com/chat/');
     expect(head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
-      'https://example.com/portfolio/',
+      'https://example.com/chat/',
     );
   });
 

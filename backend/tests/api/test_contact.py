@@ -3,9 +3,11 @@ from typing import Any
 from uuid import uuid4
 
 import pytest
-from httpx import AsyncClient
+from httpx import ASGITransport, AsyncClient
 
 from app.agents.mock import LIMIT_RETRY_AFTER
+from app.config import Settings
+from app.main import create_app
 
 
 def contact(**fields: Any) -> dict[str, Any]:
@@ -62,3 +64,11 @@ async def test_too_many_messages_answer_429(client: AsyncClient) -> None:
 
     assert response.status_code == 429
     assert response.headers["retry-after"] == str(LIMIT_RETRY_AFTER)
+
+
+async def test_messages_are_refused_while_nothing_delivers_them(settings: Settings) -> None:
+    app = create_app(settings.model_copy(update={"contact_messages": False}))
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        response = await client.post("/contact", json=contact())
+
+    assert response.status_code == 404

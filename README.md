@@ -1,8 +1,8 @@
 # CV-BOT-IA
 
-A chat-first CV: recruiters ask an AI assistant about Leonardo Mannanice's experience and get answers grounded in his CV, with a citation for every fact. It also checks a pasted job offer against his profile, honestly, and takes a message for him.
+A chat-first CV: recruiters ask an AI assistant about Leonardo Mannanice's experience and get answers grounded in his CV, with a citation for every fact. It also checks a pasted job offer against his profile, honestly.
 
-> **Status:** the product is built and tested locally (phases 0 to 6 of the [roadmap](docs/ROADMAP.md)); the deploy waits for the domain and the hosting accounts.
+> **Status:** the API is live on Railway; the site is ready to publish and waits for its domain ([roadmap](docs/ROADMAP.md)).
 
 ![The site: profile card, the chat answering "What is ServiME?" with a cited source, and shortcuts](docs/readme/hero.png)
 
@@ -32,7 +32,7 @@ flowchart LR
     guardrail -->|on topic| supervisor
     supervisor --> profile
     supervisor --> jobfit
-    supervisor --> contact
+    supervisor -.->|off until email is set up| contact
   end
   site -->|"POST /chat, streamed as SSE"| guardrail
   site -->|"POST /contact, on the visitor's click"| api
@@ -42,7 +42,7 @@ flowchart LR
   api -.-> langfuse["Langfuse traces"]
 ```
 
-Every message passes the guardrail first: obvious attacks are stopped by rules at no cost, a small model classifies the rest, and a refusal is fixed text. The supervisor sends what passes to one of three agents, each with its own prompt, tools and risk. The profile agent answers from Leonardo's profile, which sits in a cached prompt, and from his case studies, found by hybrid search; a citation it invents is dropped before the visitor sees it. The job-fit analyst turns an offer into requirements, searches evidence for each, and returns a report the code checks. The contact agent can only fill a summary card: the email goes out when the visitor presses Send, so no prompt can trigger it.
+Every message passes the guardrail first: obvious attacks are stopped by rules at no cost, a small model classifies the rest, and a refusal is fixed text. The supervisor sends what passes to one of three agents, each with its own prompt, tools and risk. The profile agent answers from Leonardo's profile, which sits in a cached prompt, and from his case studies, found by hybrid search; a citation it invents is dropped before the visitor sees it. The job-fit analyst turns an offer into requirements, searches evidence for each, and returns a report the code checks. The contact agent can only fill a summary card: the email goes out when the visitor presses Send, so no prompt can trigger it. It stays off until an email provider is set up; meanwhile the profile agent gives his email address and LinkedIn (ADR-042).
 
 ## Key decisions
 
@@ -96,7 +96,7 @@ Then open <http://localhost:8001/health>, or <http://localhost:8001/docs> for th
 
 - questions about ServiME, his experience or his stack get their cards;
 - a pasted job offer (400 characters or more) gets the job-fit report of the approved design;
-- asking to contact him shows a sample summary to confirm, and `POST /contact` accepts it without sending anything;
+- asking to leave him a message shows a sample summary to confirm, and `POST /contact` accepts it without sending anything;
 - salary, start dates and unrelated topics get their redirect.
 
 In mock mode these messages force the cases a real model can't produce on demand. `mock: fail` and `mock: limit` also work as the message of `POST /contact`.

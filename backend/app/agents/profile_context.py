@@ -49,7 +49,7 @@ def render_profile(
             for language in profile.languages
         ],
         "gaps": _gaps(profile),
-        "contact": _contact(contact_email, contact_phone),
+        "contact": _contact(contact_email, contact_phone, str(profile.basics.links.linkedin)),
     }
     return "\n\n".join(
         f'<source id="profile:{key}">\n' + "\n".join(lines) + "\n</source>"
@@ -66,12 +66,12 @@ def _gaps(profile: Profile) -> list[str]:
     return lines
 
 
-def _contact(email: str | None, phone: str | None) -> list[str]:
+def _contact(email: str | None, phone: str | None, linkedin: str) -> list[str]:
     """Where the deployment says he can be reached; a detail that isn't set isn't given."""
     return [
         f"Email: {email}" if email else "Email: not available, never invent one.",
         f"Phone and WhatsApp: {phone}" if phone else "Phone: not available, never invent one.",
-        "Other ways: the contact option in this chat, and his LinkedIn profile.",
+        f"LinkedIn: {linkedin}",
     ]
 
 

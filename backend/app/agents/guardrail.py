@@ -62,12 +62,12 @@ REDIRECTS: dict[Refused, dict[Locale, str]] = {
         "en": (
             "I can't change how I work, but I'm happy to answer questions about Leonardo's "
             "experience, projects and skills. For anything else, such as compensation or "
-            "availability, he prefers to talk directly, and I can pass him a message."
+            "availability, he prefers to talk directly, and I can tell you how to reach him."
         ),
         "es": (
             "No puedo cambiar cómo trabajo, pero con gusto respondo sobre la experiencia, los "
             "proyectos y las habilidades de Leonardo. Para lo demás, como remuneración o "
-            "disponibilidad, él prefiere hablar directamente, y puedo pasarle un mensaje."
+            "disponibilidad, él prefiere hablar directamente, y puedo decirte cómo contactarlo."
         ),
     },
 }

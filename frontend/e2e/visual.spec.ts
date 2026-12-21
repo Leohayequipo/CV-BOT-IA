@@ -38,7 +38,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     test.use({ colorScheme, reducedMotion: 'reduce' });
 
     test.beforeEach(async ({ page }) => {
-      await page.goto('/');
+      await page.goto('/chat/');
       await expect(page.getByRole('list', { name: 'Conversation' })).toContainText(
         "Hi, I'm Leonardo's assistant.",
       );
@@ -62,6 +62,17 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await expect(page.getByRole('textbox', { name: 'Your question' })).toBeEnabled();
 
       await snapshot(page, `contact-summary-${colorScheme}`);
+    });
+  });
+
+  test.describe(`${colorScheme} theme, portfolio page`, () => {
+    test.use({ colorScheme, reducedMotion: 'reduce' });
+
+    test('first screen', async ({ page }) => {
+      await page.goto('/');
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+
+      await snapshot(page, `portfolio-${colorScheme}`);
     });
   });
 }

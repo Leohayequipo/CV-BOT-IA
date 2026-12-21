@@ -121,7 +121,7 @@ Goal: build the approved design with a fake server that streams pre-written answ
 - [x] 4.10 SEO and sharing: meta tags, Open Graph image, favicon
 - [x] 4.11 Design QA: built UI compared side by side with the mockups on phone and desktop, in both themes; differences fixed or approved (the CV download appears once step 1.7 publishes the PDF)
 - [x] 4.12 Lighthouse ≥ 95 in every category (100 in all four, on mobile and desktop, on 2026-11-04)
-- [ ] 4.13 Portfolio page at `/portfolio/`: the whole CV on a page, with the assistant next to it (ADR-041). Built as a proposal on 2026-12-18; Leonardo chooses which page visitors see first
+- [x] 4.13 Portfolio page: the whole CV on a page, with the assistant next to it (ADR-041). Leonardo chose it as the main page on 2026-12-21; the chat-first one moved to `/chat/`
 
 **Done when:** the interface looks like the approved mockups and feels finished on phone and desktop; only the answers are placeholders.
 
@@ -153,7 +153,7 @@ Goal: the assistant does more than answer; each agent exists because its task re
   - [ ] Upload a PDF or Word file. Needs Leonardo's decision: it changes the API contract and adds a parsing library
 - [ ] 6.3 Contact agent: collects name, email, company and message, confirms, and emails a summary to Leonardo (anti-spam included)
   - [x] The agent collects the details over several turns and shows the summary card to confirm (ADR-035)
-  - [ ] Send the email through the provider of step 0.5, with anti-spam. Until then `POST /contact` sends nothing, so the contact flow must not go live
+  - [ ] Send the email through the provider of step 0.5, with anti-spam. Until then the contact flow is off (`CONTACT_MESSAGES`, ADR-042)
 - [x] 6.4 Connect the agents to the cards built in 4.6 and to the live graph on the cover (the site needed no change: the agents send the events it already renders)
 - [x] 6.5 Graph tests with fake models: routing, every node, error paths
 - [x] 6.6 Evals for routing accuracy and job-fit quality: 49 of 49 messages routed correctly; the job-fit run with the real search waits for the database (ADR-036)

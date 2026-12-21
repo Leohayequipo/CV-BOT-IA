@@ -210,6 +210,8 @@ def main() -> None:
             "langfuse_environment": "eval",
             "contact_email": "leonardo@example.com",
             "contact_phone": "+00 0000 0000",
+            # Off in production until messages are delivered (ADR-042); its cases keep it ready
+            "contact_messages": True,
         }
     )
     every_case = load_cases()

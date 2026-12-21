@@ -1,16 +1,10 @@
-import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { expect, test, type Page } from '@playwright/test';
+import { a11yViolations } from './a11y.ts';
 
 /**
- * The main journeys of a recruiter, in a real browser against the real backend in mock mode.
+ * The main journeys of a recruiter on the chat-first page, in a real browser against the real backend in mock mode.
  * Queries go by role and visible text, as in the unit tests.
  */
-
-const axeSource = readFileSync(
-  createRequire(import.meta.url).resolve('axe-core/axe.min.js'),
-  'utf8',
-);
 
 // Long enough for the backend to read it as a pasted offer (mock.py, JOB_OFFER_MIN_CHARS)
 const JOB_OFFER = [
@@ -32,20 +26,8 @@ async function ask(page: Page, question: string, label = 'Your question') {
   await box.press('Enter');
 }
 
-async function a11yViolations(page: Page): Promise<string[]> {
-  // Through the debugging protocol: the page's CSP rightly refuses an injected script tag
-  await page.evaluate(axeSource);
-  return page.evaluate(async () => {
-    const axe = (window as unknown as { axe: { run: () => Promise<AxeResults> } }).axe;
-    const results = await axe.run();
-    return results.violations.map((violation) => `${violation.id}: ${violation.help}`);
-  });
-}
-
-type AxeResults = { violations: { id: string; help: string }[] };
-
 test.beforeEach(async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/chat/');
 });
 
 test('the first screen greets the visitor, offers questions and passes axe', async ({ page }) => {

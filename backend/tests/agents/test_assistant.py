@@ -3,10 +3,15 @@
 from collections.abc import AsyncIterator
 
 import pytest
+from pydantic import SecretStr
 
-from app.agents.assistant import Assistant
+from app.agents import assistant as assistant_module
+from app.agents.assistant import Assistant, build_assistant
 from app.agents.guardrail import Guardrail
 from app.agents.router import Route, Router
+from app.api.limits import Limits
+from app.config import Settings
+from app.content.models import Content
 from app.core.errors import UpstreamUnavailableError
 from app.schemas.chat import ChatRequest, DoneEvent, NodeEvent, StreamEvent, TokenEvent
 from tests.agents.conftest import DownModel, WordModel, ask, collect
@@ -145,3 +150,22 @@ async def test_a_message_the_injection_rules_catch_costs_no_model_call() -> None
 
     assert nodes(events) == ["guardrail"]
     assert guardrail_model.calls == router_model.calls == 0
+
+
+@pytest.mark.parametrize("enabled", [True, False])
+def test_the_contact_agent_joins_only_when_messages_are_delivered(
+    enabled: bool, settings: Settings, content: Content, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    built: dict[str, object] = {}
+    monkeypatch.setattr(
+        assistant_module, "Assistant", lambda _guardrail, _router, agents: built.update(agents)
+    )
+    keys = {"openai_api_key": SecretStr("test"), "database_url": SecretStr("postgresql://test")}
+
+    build_assistant(
+        settings.model_copy(update=keys | {"contact_messages": enabled}),
+        content,
+        Limits.from_settings(settings).budget,
+    )
+
+    assert ("contact" in built) is enabled

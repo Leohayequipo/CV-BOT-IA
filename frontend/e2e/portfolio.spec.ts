@@ -1,9 +1,16 @@
 import { expect, test } from '@playwright/test';
+import { a11yViolations } from './a11y.ts';
 
-/** The portfolio page (ADR-041) in a real browser, against the backend in mock mode. */
+/** The main page, the portfolio (ADR-041), in a real browser, against the backend in mock mode. */
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('/portfolio/');
+  await page.goto('/');
+});
+
+test('the page shows the CV and passes axe', async ({ page }) => {
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Leonardo Mannanice');
+
+  expect(await a11yViolations(page)).toEqual([]);
 });
 
 test('asking about a project gets an answer from the assistant', async ({ page, isMobile }) => {

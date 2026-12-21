@@ -33,7 +33,7 @@ export const en = {
     whatsapp: 'WhatsApp',
     linkedin: 'LinkedIn',
     github: 'GitHub',
-    leaveMessage: 'Leave him a message',
+    otherWays: 'Other ways to reach him',
     workMode: 'Work mode',
     // How the profile's values read in a sentence (content/profile.yaml)
     citizenship: (location: string, citizenship: string) =>
@@ -148,7 +148,7 @@ export const en = {
     experience: 'Show me his experience',
     projects: 'See his projects',
     skills: "What's his stack?",
-    contact: "I'd like to leave him a message",
+    contact: 'How can I contact him?',
     offer: 'Analyse a job offer',
     correct: "I'd like to change something in the message",
   },

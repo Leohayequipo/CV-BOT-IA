@@ -123,6 +123,8 @@ The details the contact agent collected, shown for confirmation. Nothing is sent
 
 ## `POST /contact`
 
+Served only with `CONTACT_MESSAGES` on, which waits for an email provider (ADR-042); until then it answers `404` and no `contact_summary` card is sent. In mock mode it's always served.
+
 Sends the confirmed message to Leonardo by email. It's a separate request, so the side effect happens only on the visitor's explicit confirmation, never as part of a model's answer.
 
 ```json

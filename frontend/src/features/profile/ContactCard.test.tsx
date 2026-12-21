@@ -40,13 +40,13 @@ describe('ContactCard', () => {
     );
   });
 
-  it('asks the assistant to take a message', async () => {
+  it('asks the assistant how else to reach him', async () => {
     const user = userEvent.setup();
     const onAsk = vi.fn<(question: string) => void>();
     render(<ContactCard onAsk={onAsk} />);
 
-    await user.click(screen.getByRole('button', { name: 'Leave him a message' }));
+    await user.click(screen.getByRole('button', { name: 'Other ways to reach him' }));
 
-    expect(onAsk).toHaveBeenCalledWith("I'd like to leave him a message");
+    expect(onAsk).toHaveBeenCalledWith('How can I contact him?');
   });
 });

@@ -212,9 +212,9 @@ def _salary(content: Content, locale: Locale) -> Script:
     """Policy 3 in content/policies.md, in the words of the approved design."""
     text = {
         "en": "Compensation depends on the role and its scope, and Leonardo prefers to discuss "
-        "it directly with each company. If you like, I can help you leave him a message.",
+        "it directly with each company. If you like, I can tell you how to reach him.",
         "es": "La remuneración depende del puesto y de su alcance, y Leonardo prefiere "
-        "conversarla directamente con cada empresa. Si querés, te ayudo a dejarle un mensaje.",
+        "conversarla directamente con cada empresa. Si querés, te digo cómo contactarlo.",
     }[locale]
     return Script(nodes=_ANSWER_PATH, text=text, suggestions=_REDIRECT_ACTIONS[locale])
 
@@ -225,9 +225,9 @@ def _availability(content: Content, locale: Locale) -> Script:
     preference = preference[0].lower() + preference[1:]
     text = {
         "en": "Leonardo will confirm his availability directly. "
-        f"He prefers to work {preference} [1]. If you like, I can help you leave him a message.",
+        f"He prefers to work {preference} [1]. If you like, I can tell you how to reach him.",
         "es": "Leonardo te confirma su disponibilidad directamente. "
-        f"Su preferencia: {preference} [1]. Si querés, te ayudo a dejarle un mensaje.",
+        f"Su preferencia: {preference} [1]. Si querés, te digo cómo contactarlo.",
     }[locale]
     citation = CitationEvent(
         id=1,
@@ -391,6 +391,27 @@ def _job_fit(content: Content, locale: Locale) -> Script:
     )
 
 
+def _reach(content: Content, locale: Locale) -> Script:
+    """How to reach him: the profile holds only his LinkedIn; the rest is configuration."""
+    url = content.profile.basics.links.linkedin
+    text = {
+        "en": f"The easiest way is [his LinkedIn profile]({url}) [1].",
+        "es": f"Lo más fácil es escribirle por [su perfil de LinkedIn]({url}) [1].",
+    }[locale]
+    citation = CitationEvent(
+        id=1,
+        label={"en": "Profile · Contact", "es": "Perfil · Contacto"}[locale],
+        source="profile.yaml",
+        section="basics.links",
+    )
+    return Script(
+        nodes=_ANSWER_PATH,
+        text=text,
+        citations=(citation,),
+        suggestions=_NEXT_QUESTIONS[locale],
+    )
+
+
 def _contact(content: Content, locale: Locale) -> Script:
     """The summary to confirm; the real contact agent (step 6.3) collects it step by step."""
     text = {
@@ -422,8 +443,8 @@ _NEXT_QUESTIONS: dict[Locale, tuple[str, ...]] = {
     "es": ("¿Qué es ServiME?", "¿Lideró equipos?", "¿Puede trabajar en la UE?"),
 }
 _REDIRECT_ACTIONS: dict[Locale, tuple[str, ...]] = {
-    "en": ("Leave him a message", "Analyse a job offer"),
-    "es": ("Dejarle un mensaje", "Analizar una oferta"),
+    "en": ("How can I contact him?", "Analyse a job offer"),
+    "es": ("¿Cómo puedo contactarlo?", "Analizar una oferta"),
 }
 
 # The skill groups DESIGN.md puts on the skills card
@@ -531,6 +552,7 @@ _SCRIPTS: dict[str, Callable[[Content, Locale], Script]] = {
     "job-offer": _job_offer,
     "job-fit": _job_fit,
     "contact": _contact,
+    "reach": _reach,
     "project": _project,
     "timeline": _timeline,
     "skills": _skills,
@@ -548,7 +570,8 @@ _KEYWORDS: dict[str, tuple[str, ...]] = {
     ),
     "off-topic": ("my code", "recipe", "weather", "mi código", "receta", "clima"),
     "job-offer": ("job offer", "oferta"),
-    "contact": ("contact", "message", "interview", "contactar", "mensaje", "entrevista"),
+    "contact": ("message", "interview", "mensaje", "entrevista"),
+    "reach": ("contact", "reach"),
     "project": ("servime", "project", "proyecto"),
     "timeline": (
         "his experience",
