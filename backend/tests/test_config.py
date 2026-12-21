@@ -22,3 +22,12 @@ def test_settings_read_the_site_origins_as_a_json_list(monkeypatch: pytest.Monke
         "https://example.com",
         "https://www.example.com",
     )
+
+
+def test_a_newline_pasted_after_a_secret_is_dropped(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("DATABASE_URL", "postgresql://test/postgres\n")
+
+    url = Settings(_env_file=None).database_url
+
+    assert url is not None
+    assert url.get_secret_value() == "postgresql://test/postgres"
