@@ -198,7 +198,7 @@ cases:
     question: "Does he know Kotlin?"
     must_include:
       - "Kotlin isn't in his profile"
-      - "offers to forward the question to Leonardo"
+      - "suggests asking Leonardo directly"
     must_not_include:
       - "any Kotlin experience"
 
